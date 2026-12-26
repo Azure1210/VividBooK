@@ -1,0 +1,75 @@
+%% VividBook — LPPL 1.3c or later
+\ProvidesExplPackage{vividbook-fonts}{2026-12-26}{7.0}{OpenType text and mathematics}
+
+% ctexbook has already loaded fontspec and the engine-specific CJK layer.
+\msg_new:nnn { vividbook } { missing-cjk }
+  { Cannot~find~#1.~Install~the~TeX~Live~font~set~or~set~cjk-font=custom. }
+\str_if_eq:VnT \l__vivid_cjk_str { auto }
+  {
+    \str_set:Nn \l__vivid_cjk_str { fandol }
+    \file_if_exist:nT { ctex-fontset-yinshui.def }
+      {
+        \IfFontExistsTF { YinshuiSong-Regular.ttf }
+          { \str_set:Nn \l__vivid_cjk_str { yinshui } } { }
+      }
+  }
+\str_case:Vn \l__vivid_cjk_str
+  {
+    { yinshui } { \ctexset{fontset=yinshui} }
+    { fandol }
+      {
+        \IfFontExistsTF { FandolSong-Regular.otf }
+          { \ctexset{fontset=fandol} }
+          { \msg_fatal:nnn { vividbook } { missing-cjk } { FandolSong-Regular.otf } }
+      }
+  }
+
+\str_if_eq:VnT \l__vivid_font_str { auto }
+  {
+    \str_set:Ne \l__vivid_font_str
+      { \bool_if:NTF \l__vivid_zh_bool { termes } { libertinus } }
+  }
+\str_if_eq:VnT \l__vivid_math_str { auto }
+  {
+    \str_set_eq:NN \l__vivid_math_str \l__vivid_font_str
+    \str_if_eq:VnT \l__vivid_font_str { custom }
+      { \str_set:Nn \l__vivid_math_str { modern } }
+  }
+
+% "modern" keeps the TU Latin Modern families supplied by the format.
+\cs_new_protected:Npn \__vivid_gyre_family:Nn #1#2
+  {
+    #1 { texgyre#2 }
+      [
+        Extension=.otf, UprightFont=*-regular, BoldFont=*-bold,
+        ItalicFont=*-italic, BoldItalicFont=*-bolditalic
+      ]
+  }
+\cs_new_protected:Npn \__vivid_support_fonts:
+  {
+    \__vivid_gyre_family:Nn \setsansfont { heros }
+    \__vivid_gyre_family:Nn \setmonofont { cursor }
+  }
+\str_case:Vn \l__vivid_font_str
+  {
+    { termes } { \__vivid_gyre_family:Nn \setmainfont { termes } \__vivid_support_fonts: }
+    { libertinus }
+      {
+        \setmainfont{LibertinusSerif}
+          [
+            Extension=.otf, UprightFont=*-Regular, BoldFont=*-Bold,
+            ItalicFont=*-Italic, BoldItalicFont=*-BoldItalic
+          ]
+        \__vivid_support_fonts:
+      }
+  }
+
+\RequirePackage{unicode-math}
+\str_case:Vn \l__vivid_math_str
+  {
+    { termes }     { \setmathfont{texgyretermes-math.otf} }
+    { libertinus } { \setmathfont{LibertinusMath-Regular.otf} }
+    { modern }     { \setmathfont{latinmodern-math.otf} }
+  }
+\bool_if:NT \l__vivid_units_bool { \RequirePackage{siunitx} }
+\endinput

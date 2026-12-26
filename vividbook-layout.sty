@@ -1,0 +1,219 @@
+%% VividBook — LPPL 1.3c or later
+\ProvidesExplPackage{vividbook-layout}{2026-12-26}{7.0}{Page design and book structure}
+\RequirePackage{xcolor}
+\RequirePackage{graphicx}
+\RequirePackage{geometry}
+\RequirePackage{fancyhdr}
+
+\cs_new_protected:Npn \__vivid_palette:nnn #1#2#3
+  {
+    \definecolor{VividAccent}{HTML}{#1}
+    \definecolor{VividSecondary}{HTML}{#2}
+    \definecolor{VividInk}{HTML}{#3}
+    \colorlet{VividTint}{VividAccent!10!white}
+  }
+\cs_new_protected:Npn \__vivid_apply_theme:
+  {
+    \str_case:Vn \l__vivid_theme_str
+      {
+        { azure } { \__vivid_palette:nnn {076595}{B63C55}{192E48} }
+        { jade }  { \__vivid_palette:nnn {007368}{A54A21}{163C38} }
+        { ink }   { \__vivid_palette:nnn {222222}{424242}{111111} }
+      }
+  }
+\__vivid_apply_theme:
+
+\dim_new:N \l__vivid_margin_dim
+\bool_new:N \l__vivid_modern_bool
+\bool_new:N \l__vivid_chapter_toc_bool
+\bool_new:N \l__vivid_part_toc_bool
+\tl_new:N \l__vivid_chapter_image_tl
+\tl_new:N \l__vivid_part_image_tl
+\msg_new:nnn { vividbook } { margin }
+  { Invalid~margin~'#1'.~Use~a~length~such~as~25mm~(12mm~to~one~third~of~paper~width). }
+\msg_new:nnn { vividbook } { spacing }
+  { Invalid~line-spacing~'#1'.~Use~a~decimal~factor~between~0.8~and~3. }
+\cs_new_protected:Npn \__vivid_margin:n #1
+  {
+    \regex_match:nnTF { \A (?: \d+ (?: \. \d+ )? | \. \d+ ) \s* (mm|cm|in|pt|bp) \Z } {#1}
+      {
+        \fp_compare:nTF { 12mm <= #1 <= \paperwidth / 3 }
+          { \dim_set:Nn \l__vivid_margin_dim {#1} }
+          { \msg_error:nnn { vividbook } { margin } {#1} }
+      }
+      { \msg_error:nnn { vividbook } { margin } {#1} }
+  }
+\cs_new_protected:Npn \__vivid_spacing:n #1
+  {
+    \regex_match:nnTF { \A (?: \d+ (?: \. \d+ )? | \. \d+ ) \Z } {#1}
+      {
+        \fp_compare:nTF { 0.8 <= #1 <= 3 }
+          { \linespread{#1}\selectfont }
+          { \msg_error:nnn { vividbook } { spacing } {#1} }
+      }
+      { \msg_error:nnn { vividbook } { spacing } {#1} }
+  }
+\keys_define:nn { vividbook }
+  {
+    layout  .code:n = \keys_set:nn { vividbook / layout } {#1},
+    chapter .code:n = \keys_set:nn { vividbook / chapter } {#1},
+    part    .code:n = \keys_set:nn { vividbook / part } {#1},
+    cover   .code:n = \keys_set:nn { vividbook / cover } {#1},
+    layout  .value_required:n = true, chapter .value_required:n = true,
+    part    .value_required:n = true, cover   .value_required:n = true,
+    % Register restricted keys relative to the root key family.
+    layout / margin .code:n = \__vivid_margin:n {#1},
+    layout / margin .initial:n = 25mm,
+    layout / margin .usage:n = preamble,
+    layout / line-spacing .code:n = \__vivid_spacing:n {#1},
+    chapter / style .choice:,
+    chapter / style / modern .code:n = \bool_set_true:N  \l__vivid_modern_bool,
+    chapter / style / plain  .code:n = \bool_set_false:N \l__vivid_modern_bool,
+    chapter / style .initial:n = modern,
+    chapter / image .tl_set:N = \l__vivid_chapter_image_tl,
+    chapter / image .value_required:n = true,
+    part / image .tl_set:N = \l__vivid_part_image_tl,
+    part / image .value_required:n = true,
+    chapter / mini-toc .bool_set:N = \l__vivid_chapter_toc_bool,
+    chapter / mini-toc .usage:n = preamble,
+    part / mini-toc .bool_set:N = \l__vivid_part_toc_bool,
+    part / mini-toc .usage:n = preamble
+  }
+\str_new:N \l__vivid_previous_theme_str
+\NewDocumentCommand \VividSetup { m }
+  {
+    \str_set_eq:NN \l__vivid_previous_theme_str \l__vivid_theme_str
+    \keys_set:nn { vividbook } {#1}
+    \str_if_eq:NNF \l__vivid_previous_theme_str \l__vivid_theme_str
+      { \__vivid_apply_theme: }
+    \bool_lazy_or:nnT { \l__vivid_chapter_toc_bool } { \l__vivid_part_toc_bool }
+      { \IfPackageLoadedF{etoc}{\RequirePackage{etoc}} }
+    \ignorespaces
+  }
+
+\AddToHook{begindocument/before}
+  {
+    \geometry
+      {
+        margin=\l__vivid_margin_dim, includeheadfoot,
+        headheight=18pt, headsep=5mm, footskip=10mm
+      }
+  }
+% Stop the last part at the appendix/back matter, even without a new part.
+\cs_new_protected:Npn \__vivid_end_part_toc:
+  { \bool_if:NT \l__vivid_part_toc_bool { \etocsetlocaltop.toc{part} } }
+\AddToHook{cmd/appendix/before}{\__vivid_end_part_toc:}
+\AddToHook{cmd/backmatter/before}{\__vivid_end_part_toc:}
+\raggedbottom
+\setcounter{tocdepth}{2}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{VividInk}\nouppercase{\leftmark}}
+\fancyhead[R]{\small\sffamily\color{VividAccent}\nouppercase{\rightmark}}
+\fancyfoot[C]{\sffamily\bfseries\color{VividAccent}\thepage}
+\fancypagestyle{plain}
+  {
+    \fancyhf{}
+    \renewcommand{\headrulewidth}{0pt}
+    \fancyfoot[C]{\sffamily\bfseries\color{VividAccent}\thepage}
+  }
+\RenewDocumentCommand \chaptermark { m }
+  { \markboth{\CTEXifname{\CTEXthechapter\quad}{}#1}{} }
+\RenewDocumentCommand \sectionmark { m }
+  { \markright{\CTEXifname{\CTEXthesection\quad}{}#1} }
+
+% Native part/chapter commands own all marks, TOC records, anchors and counters.
+\cs_new_protected:Npn \__vivid_toc_line:
+  {
+    \noindent\etocifnumbered{\etocnumber\quad}{}\etocname
+    \nobreak\dotfill\etocpage\par
+  }
+\cs_new_protected:Npn \__vivid_part_line:
+  {
+    \noindent
+    \colorbox{white}
+      { \parbox{.78\linewidth}{\__vivid_toc_line:} }
+    \par
+  }
+\cs_new_protected:Npn \__vivid_local_toc:nn #1#2
+  {
+    \group_begin:
+      \normalfont\normalsize\color{VividInk}
+      \etocchecksemptiness
+      \etocsetnexttocdepth{#2}
+      \etocsettocstyle
+        {
+          \par\medskip\noindent
+          {\sffamily\bfseries\color{VividAccent}\vivid_text:n{#1-toc}}\par\nobreak
+        }
+        { \par }
+      \etocsetstyle{#2}{}{}
+        {
+          \str_if_eq:nnTF {#1} {part}
+            { \__vivid_part_line: } { \__vivid_toc_line: }
+        }{}
+      % The local TOC has a counter of its own. Keep the chapter/part as
+      % the destination of a \label immediately following the heading.
+      \LinkTargetOff
+      \localtableofcontents
+    \group_end:
+  }
+\cs_new_protected:Npn \__vivid_chapter_start:
+  {
+    \bool_if:NF \l__vivid_draft_bool
+      {
+        \tl_if_blank:VF \l__vivid_chapter_image_tl
+          {
+            \makebox[\linewidth][c]
+              { \includegraphics[width=\linewidth,height=.4\textheight,keepaspectratio]
+                  {\l__vivid_chapter_image_tl} }
+            \par\nobreak\medskip
+          }
+      }
+    \bool_if:NTF \l__vivid_modern_bool { \raggedright\sffamily } { \centering }
+    \bfseries\color{VividInk}
+  }
+\cs_new_protected:Npn \__vivid_chapter_end:
+  {
+    \par
+    \bool_if:NT \l__vivid_modern_bool
+      { \nobreak\medskip{\color{VividAccent}\hrule height 1.2pt} }
+    \CTEXifname
+      { \bool_if:NT \l__vivid_chapter_toc_bool { \__vivid_local_toc:nn {chapter}{section} } }
+      { }
+  }
+\cs_new_protected:Npn \__vivid_background:n #1
+  {
+    \AddToHookNext{shipout/background}
+      { \put(0,-\paperheight){\includegraphics[width=\paperwidth,height=\paperheight]{#1}} }
+  }
+\cs_new_protected:Npn \__vivid_part_start:
+  {
+    \bool_if:NF \l__vivid_draft_bool
+      {
+        \tl_if_blank:VF \l__vivid_part_image_tl
+          { \exp_args:NV \__vivid_background:n \l__vivid_part_image_tl }
+      }
+    \centering\sffamily\bfseries\color{VividInk}
+  }
+\ctexset
+  {
+    chapter = {
+      format=\__vivid_chapter_start:, beforeskip=0pt, afterskip=1.5\baselineskip,
+      nameformat={\Large\color{VividAccent}}, aftername=\quad,
+      titleformat=\LARGE, aftertitle=\__vivid_chapter_end:
+    },
+    part = {
+      format=\__vivid_part_start:, pagestyle=empty,
+      nameformat={\Large\color{VividAccent}}, titleformat=\Huge,
+      aftertitle={
+        \par\CTEXifname
+          { \bool_if:NT \l__vivid_part_toc_bool { \__vivid_local_toc:nn {part}{chapter} } }
+          { }
+      }
+    },
+    section / format = {\Large\sffamily\bfseries\color{VividAccent}},
+    subsection / format = {\large\sffamily\bfseries\color{VividInk}}
+  }
+\RequirePackage{vividbook-cover}
+\endinput

@@ -1,0 +1,43 @@
+\chapter{从算式到程序}\label{ch:program}
+
+\section{实现平面旋转}
+第\ref{ch:rotation}章的式~\eqref{eq:rotation} 可以直接写成一个 Python 函数。
+以下代码只用于排印，角度参数采用弧度。
+\begin{VividCode}[highlightlines={4,5}]
+from math import cos, sin
+
+def rotate(x, y, angle):
+    c, s = cos(angle), sin(angle)
+    return c * x - s * y, s * x + c * y
+\end{VividCode}
+
+\newpage
+\section{检验计算结果}
+向量 $(3,4)$ 的长度为 $5$。将它旋转四分之一圈，所得向量应当接近 $(-4,3)$。
+\begin{VividCode}
+from math import hypot, isclose, pi
+
+x, y = rotate(3, 4, pi / 2)
+assert isclose(hypot(x, y), 5)
+\end{VividCode}
+
+\begin{VividBox}[note][浮点误差]
+程序用近似相等来检验\autoref{thm:norm}。三角函数的浮点结果可能与数学上的精确值略有差异。
+\end{VividBox}
+
+\section{在一份书稿中使用两种语言}
+英文标题、中文说明和数学符号可以出现在同一个段落。
+例如，单位圆上的闭曲线 $\mathcal{C}$ 称为 unit circle，
+沿它一周的弧长为 $\oint_{\mathcal{C}}\mathrm{d}s=2\pi$。
+
+\begin{VividCode}
+\begin{theorem}[Rotation]\label{thm:rotation}
+  Rotation preserves length.
+\end{theorem}
+See \autoref{thm:rotation}.
+\end{VividCode}
+
+\section{引用不同语言的资料}
+随书数据库收录了六篇经济学论文。信贷资金配置与金融摩擦可参见文献\cite{cn1,en1}，
+投资结构与价格指数可参见文献\cite{cn2,cn3}，
+代理成本与信用评分可参见文献\cite{en2,en3}。

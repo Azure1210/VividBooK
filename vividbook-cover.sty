@@ -1,0 +1,52 @@
+%% VividBook — LPPL 1.3c or later
+\ProvidesExplPackage{vividbook-cover}{2026-12-26}{7.0}{Title page}
+
+\tl_new:N \l__vivid_cover_image_tl
+\tl_new:N \l__vivid_cover_logo_tl
+\tl_new:N \l__vivid_subtitle_tl
+\tl_new:N \l__vivid_imprint_tl
+\keys_define:nn { vividbook / cover }
+  {
+    image    .tl_set:N = \l__vivid_cover_image_tl,
+    logo     .tl_set:N = \l__vivid_cover_logo_tl,
+    subtitle .tl_set:N = \l__vivid_subtitle_tl,
+    imprint  .tl_set:N = \l__vivid_imprint_tl
+  }
+\cs_new_protected:Npn \__vivid_cover_graphic:Nn #1#2
+  {
+    \bool_if:NF \l__vivid_draft_bool
+      { \tl_if_blank:VF #1 { \includegraphics[#2,keepaspectratio]{#1}\par } }
+  }
+% Use the standard LaTeX title, author and date storage, shared with pdfusetitle.
+\RenewDocumentCommand \maketitle { }
+  {
+    \begin{titlepage}
+      \hypersetup{pageanchor=false}
+      \raggedright\sffamily\color{VividInk}
+      {
+        \centering
+        \__vivid_cover_graphic:Nn \l__vivid_cover_image_tl
+          { width=\linewidth,height=.58\textheight }
+      }
+      \vfill
+      {\color{VividAccent}\hrule height 2pt}
+      \bigskip
+      {\Huge\bfseries\@title\par}
+      \tl_if_blank:VF \l__vivid_subtitle_tl
+        { \smallskip{\Large\color{VividAccent}\l__vivid_subtitle_tl\par} }
+      \vfill
+      \begin{minipage}[c]{.78\linewidth}
+        {\large\bfseries\begin{tabular}[t]{@{}l@{}}\@author\end{tabular}\par}
+        \medskip\l__vivid_imprint_tl\par
+        \@date\par
+      \end{minipage}
+      \hfill
+      \begin{minipage}[c]{.2\linewidth}
+        \raggedleft
+        \__vivid_cover_graphic:Nn \l__vivid_cover_logo_tl
+          { width=\linewidth,height=.12\textheight }
+      \end{minipage}
+      \par
+    \end{titlepage}
+  }
+\endinput

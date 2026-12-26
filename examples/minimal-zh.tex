@@ -1,0 +1,19 @@
+\documentclass[language=zh,math-font=termes,bibliography=gb7714]{vividbook}
+\addbibresource{reference.bib}
+\begin{document}
+\chapter{向量与长度}\label{ch:vectors}
+\section{欧氏范数}\label{sec:norm}
+在实向量空间 $\symbb{R}^2$ 中，向量的长度称为欧氏范数（Euclidean norm）。
+\begin{definition}[长度]\label{def:length}
+  对向量 $\symbf{x}=(x_1,x_2)$，定义
+  \begin{equation}\label{eq:norm}
+    \lVert\symbf{x}\rVert_2=\sqrt{x_1^2+x_2^2}.
+  \end{equation}
+\end{definition}
+由\autoref{def:length} 中的式~\eqref{eq:norm} 可知，向量 $(3,4)$ 的长度为 $5$。
+
+\section{延伸阅读}
+第~\ref{sec:norm} 节的范数可以用来度量数据点间的距离。
+金融应用可参阅文献\cite{cn1,en1}。
+\printbibliography[heading=bibintoc]
+\end{document}

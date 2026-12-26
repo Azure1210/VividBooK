@@ -1,0 +1,18 @@
+%% VividBook — LPPL 1.3c or later
+\ProvidesExplPackage{vividbook-bib}{2026-12-26}{7.0}{Biber bibliographies}
+
+\str_case:Vn \l__vivid_bib_str
+  {
+    { numeric }    { \PassOptionsToPackage{style=numeric-comp,sorting=none}{biblatex} }
+    { authoryear } { \PassOptionsToPackage{style=authoryear}{biblatex} }
+    { gb7714 }     { \PassOptionsToPackage{style=gb7714-2015}{biblatex} }
+  }
+\RequirePackage[backend=biber]{biblatex}
+% Use upright capitals for identifiers (ISSN, DOI) in both scripts.
+\RenewDocumentCommand \mkbibacro { m } { \textup{\MakeUppercase{#1}} }
+\DefineBibliographyStrings{english}
+  {
+    bibliography = {\vivid_text:n{bibliography}},
+    references   = {\vivid_text:n{bibliography}}
+  }
+\endinput

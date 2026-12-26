@@ -1,0 +1,27 @@
+%% VividBook — LPPL 1.3c or later
+\ProvidesExplPackage{vividbook-theorems}{2026-12-26}{7.0}{Statements and solutions}
+\RequirePackage{amsthm}
+
+% Each kind owns its counter, so autoref can identify it without aliases.
+\clist_const:Nn \c__vivid_statements_clist
+  {
+    theorem, definition, postulate, axiom, lemma, proposition, corollary,
+    assumption, property, example, exercise, problem
+  }
+\newtheoremstyle{vivid}
+  { .75\baselineskip } { .75\baselineskip } { \normalfont } { }
+  { \sffamily\bfseries\color{VividAccent} } { } { .75em } { }
+\theoremstyle{vivid}
+\clist_map_inline:Nn \c__vivid_statements_clist
+  {
+    \newtheorem{#1}{\vivid_text:n{#1}}[\l__vivid_theorems_str]
+    \newtheorem*{#1*}{\vivid_text:n{#1}}
+  }
+\newtheorem*{remark}{\vivid_text:n{remark}}
+\newtheorem*{conclusion}{\vivid_text:n{conclusion}}
+\theoremstyle{plain}
+\RenewDocumentCommand \proofname { } { \vivid_text:n { proof } }
+\NewDocumentEnvironment{solution}{ O{\vivid_text:n{solution}} +b }
+  { \bool_if:NT \l__vivid_answers_bool { \begin{proof}[#1] #2 \end{proof} } }
+  { }
+\endinput

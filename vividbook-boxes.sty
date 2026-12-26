@@ -1,0 +1,49 @@
+%% VividBook — LPPL 1.3c or later
+\ProvidesExplPackage{vividbook-boxes}{2026-12-26}{7.0}{Breakable callouts}
+\RequirePackage{framed}
+
+% FrameCommand is run on each fragment. Counters and headings stay in the body.
+\NewDocumentEnvironment{VividFrame}{ m }
+  {
+    \colorlet{VividFrameColor}{#1}
+    \setlength{\fboxsep}{8pt}
+    \cs_set_protected:Npn \FrameCommand
+      {
+        {\color{VividFrameColor}\vrule width 2pt}
+        \colorbox{VividFrameColor!5!white}
+      }
+    \MakeFramed{ \dim_sub:Nn \hsize { \width } \FrameRestore }
+  }
+  { \endMakeFramed }
+
+\keys_define:nn { vividbook / box }
+  {
+    type .choice:,
+    type / note     .code:n = \colorlet{VividBoxColor}{VividAccent},
+    type / warning  .code:n = \colorlet{VividBoxColor}{VividSecondary},
+    type / overview .code:n = \colorlet{VividBoxColor}{VividInk}
+  }
+\NewDocumentEnvironment{VividBox}{ O{note} o }
+  {
+    \keys_set:nn { vividbook / box } { type = {#1} }
+    \begin{VividFrame}{VividBoxColor}
+      \noindent
+      { \color{VividBoxColor}\sffamily\bfseries
+        \IfValueTF{#2}{#2}{\vivid_text:n{#1}} \par }
+      \nobreak\smallskip\noindent\ignorespaces
+  }
+  { \end{VividFrame} }
+\IfPackageLoadedT{vividbook-theorems}
+  {
+    \cs_new_protected:Npn \__vivid_frame_statement:n #1
+      {
+        \AddToHook{env/#1/before}{\begin{VividFrame}{VividAccent}}
+        \AddToHook{env/#1/after}{\end{VividFrame}}
+      }
+    \clist_map_inline:Nn \c__vivid_statements_clist
+      {
+        \__vivid_frame_statement:n {#1}
+        \__vivid_frame_statement:n {#1*}
+      }
+  }
+\endinput

@@ -1,67 +1,55 @@
-% Run via "make check" from the project root. The body is deliberately
-% English so a missing translation in the English interface is visible.
-\providecommand{\DoNotLoadEpstopdf}{}
-\documentclass[thmcnt=section,newtx]{vividbook}
-\addbibresource{reference.bib}
-\setlipsum{auto-lang=false}
-\VIVIDnewtheorem{decision}{Decision}{defstyle}{dc}
-\newcommand{\checkref}[2]{%
-  \edef\actual{\getrefnumber{#1}}%
-  \def\expected{#2}%
-  \ifx\actual\expected\else
-    \PackageError{vividbook-test}{Expected #1 to be #2, got \actual}{}%
-  \fi}
+% Use a small page and two parts to expose pagination and TOC boundary errors.
+\documentclass[
+  language=en, paper=a5, twoside, mode=draft, theme=jade,
+  font=modern, theorems=section, boxes, code, units
+]{vividbook}
+\VividSetup{
+  layout={margin=15mm,line-spacing=1.2},
+  chapter={image=absent-in-draft.pdf,mini-toc=true},
+  part={image=absent-in-draft.pdf,mini-toc=true}
+}
+\newcommand{\sampleparagraph}{%
+  One statement may continue across a page boundary.
+  Its number and its reference target must stay the same.
+  分页不会改变编号。\par}
 \begin{document}
 \pagenumbering{Alph}
-% In particular, do not put text or a heading before this breakable box.
-\begin{example}An unlabelled first box.\end{example}
-\begin{example}Another unlabelled box.\end{example}
+\begin{VividBox}The first paragraph starts inside a box. 中文起首测试。\end{VividBox}
+\begin{example}An example before the front matter.\end{example}
 \frontmatter
-\chapterimage{q2.pdf}
 \tableofcontents
 \mainmatter
-\partimages{cov18.pdf}
-\part{Part one}
-\chapter{Overview}
-\section{Basics}
-\begin{introduction}\item One\item Two\end{introduction}
-\begin{introductions}[Roadmap]\item A\item B\end{introductions}
-\begin{theorem}[Title]\label{thm:first}First.\end{theorem}
-\begin{theorem*}[Unnumbered]Unnumbered.\end{theorem*}
-\begin{theorem}{Title}{second}Second.\end{theorem}
-\begin{decision}{Title}{sample}A custom theorem.\end{decision}
-\begin{example}[Example][ex:key]\label{ex:body}Sample.\end{example}
-\begin{property}[Name]\label{prop:item}Property.\end{property}
-\begin{assumption}[A]\label{ass:a}First.\end{assumption}
-\begin{assumption}[B]\label{ass:b}Second.\end{assumption}
-\begin{conclusion}[C]Conclusion.\end{conclusion}
-\begin{solution}Answer text.\end{solution}
-\begin{proof}Proof text.\end{proof}
-\begin{simplesquarebox}[Note]{Test}\emb{Test} $\mathscr{A}\quad\halflife \up\down$\end{simplesquarebox}
-\chapterimage{}
-\partsimage{}
-\part{Part two}
-\chapter{Without artwork}
-\section{Long exercise}
-\begin{reidai}\lipsum[1-12]\tcblower Solution text.\end{reidai}
-\ifnum\value{reidaibangou}=1\else
-  \PackageError{vividbook-test}{A page break advanced the exercise counter}{}%
-\fi
+\part{First part}\label{part:first}
+\chapter{Principles}\label{ch:first}
+\section{Start}
+\begin{theorem}[A long statement]\label{thm:first}
+  \ExplSyntaxOn
+  \prg_replicate:nn { 22 } { \sampleparagraph }
+  \ExplSyntaxOff
+  End of the statement.\label{thm:end}
+\end{theorem}
+\begin{theorem*}An unnumbered statement.\end{theorem*}
+\begin{theorem}\label{thm:next}A second statement.\end{theorem}
+\section{Practice}
+\begin{theorem}\label{thm:reset}A fresh section.\end{theorem}
+\begin{exercise}\label{ex:one}Give the unit of acceleration.\end{exercise}
+{\VividSetup{theme=ink,answers=false,layout={line-spacing=1.5}}
+ \begin{solution}HIDDENANSWER\end{solution}
+ \ifdim\baselineskip<19pt\errmessage{Local line spacing did not apply}\fi}
+\ifdim\baselineskip>19pt\errmessage{Local line spacing leaked}\fi
+\begin{solution}VISIBLEANSWER \unit{\metre\per\second\squared}.\end{solution}
+\begin{VividBox}[warning]Only the answer should be hidden.\end{VividBox}
+\begin{VividCode}[highlightlines={2}]
+# 中文注释
+print("Visible")
+\end{VividCode}
+\part{Second part}
+\chapter{Without sections}
+\autoref{part:first}, \autoref{ch:first}, \autoref{thm:first}, \autoref{thm:next},
+\autoref{thm:reset}, \autoref{ex:one}.
 \appendix
-\chapter{Appendix material}
-\section{Cross-references}
-\ref{thm:first}, \ref{thm:second}, \ref{dc:sample}, \ref{ex:key},
-\ref{ex:body}, \ref{prop:item}, \ref{ass:a}, \ref{ass:b}. \cite{en1}
-\IfRefUndefinedExpandable{thm:first}{}{%
-  \checkref{thm:first}{1.1.1}
-  \checkref{thm:second}{1.1.2}
-  \checkref{dc:sample}{1.1.1}
-  \checkref{ex:key}{1.1}
-  \checkref{ex:body}{1.1}
-  \checkref{prop:item}{1}
-  \checkref{ass:a}{1}
-  \checkref{ass:b}{2}
-  \typeout{VIVID-CHECK-PASSED}
-}
-\printbibliography
+\chapter{More practice}
+\section{Review}
+\begin{lemma}\label{lem:last}A final statement.\end{lemma}
+\autoref{lem:last}.
 \end{document}

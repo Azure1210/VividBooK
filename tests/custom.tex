@@ -1,0 +1,35 @@
+\documentclass[
+  language=en, paper=b5, font=custom, math-font=custom,
+  cjk-font=custom, theme=ink, bibliography=authoryear
+]{vividbook}
+\setmainfont{texgyrepagella-regular.otf}[
+  BoldFont=texgyrepagella-bold.otf, ItalicFont=texgyrepagella-italic.otf,
+  BoldItalicFont=texgyrepagella-bolditalic.otf]
+\setmathfont{texgyrepagella-math.otf}
+\IfFontExistsTF{YinshuiSong-Regular.ttf}
+  {
+    \setCJKmainfont{YinshuiSong-Regular.ttf}[
+      BoldFont=YinshuiSong-Bold.ttf, ItalicFont=YinshuiWenKai-Regular.ttf]
+    \setCJKsansfont{YinshuiHei-Regular.ttf}[BoldFont=YinshuiHei-Bold.ttf]
+    \setCJKmonofont{YinshuiZhuqueFang-Regular.ttf}
+  }
+  {
+    \setCJKmainfont{FandolSong-Regular.otf}[
+      BoldFont=FandolSong-Bold.otf, ItalicFont=FandolKai-Regular.otf]
+    \setCJKsansfont{FandolHei-Regular.otf}[BoldFont=FandolHei-Bold.otf]
+    \setCJKmonofont{FandolFang-Regular.otf}
+  }
+\title{A Book Without Artwork}
+\author{VividBook}
+\date{}
+\addbibresource{reference.bib}
+\newtheorem{observation}{Observation}[chapter]
+\begin{document}
+\maketitle
+\chapter{An observation}
+\begin{observation}\label{obs:test}
+  A vector $\symbf{v}\in\mathbb{R}^2$ has two coordinates.
+\end{observation}
+中文混排。 See Observation~\ref{obs:test} and \textcite{en1}.
+\printbibliography
+\end{document}

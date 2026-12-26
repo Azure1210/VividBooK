@@ -1,0 +1,47 @@
+%% VividBook — LPPL 1.3c or later
+\ProvidesExplPackage{vividbook-language}{2026-12-26}{7.0}{Book vocabulary}
+
+% ctexbook's scheme supplies the standard captions, date and heading labels.
+\prop_new:N \l__vivid_words_prop
+\bool_if:NTF \l__vivid_zh_bool
+  {
+    \prop_set_from_keyval:Nn \l__vivid_words_prop
+      {
+        part=部分, chapter=章, section=节, subsection=小节,
+        subsubsection=小节, equation=式, figure=图, table=表, appendix=附录,
+        item=项, footnote=脚注, page=页,
+        theorem=定理, definition=定义, postulate=公设, axiom=公理, lemma=引理,
+        proposition=命题, corollary=推论, assumption=假设, property=性质,
+        example=例题, exercise=练习, problem=问题, remark=注, conclusion=结论,
+        solution=解, proof=证明, note=笔记, warning=警告, overview=内容提要,
+        chapter-toc=本章目录, part-toc=本部分目录, bibliography=参考文献
+      }
+  }
+  {
+    \prop_set_from_keyval:Nn \l__vivid_words_prop
+      {
+        part=Part, chapter=Chapter, section=Section, subsection=Subsection,
+        subsubsection=Subsubsection, equation=Equation, figure=Figure, table=Table,
+        appendix=Appendix, item=Item, footnote=Footnote, page=Page,
+        theorem=Theorem, definition=Definition, postulate=Postulate, axiom=Axiom,
+        lemma=Lemma, proposition=Proposition, corollary=Corollary,
+        assumption=Assumption, property=Property, example=Example, exercise=Exercise,
+        problem=Problem, remark=Remark, conclusion=Conclusion, solution=Solution,
+        proof=Proof, note=Note, warning=Warning, overview=Overview,
+        chapter-toc=In~this~chapter, part-toc=In~this~part, bibliography=Bibliography
+      }
+  }
+\cs_new:Npn \vivid_text:n #1 { \prop_item:Nn \l__vivid_words_prop {#1} }
+\cs_new_protected:Npn \vivid_autoref_setup:
+  {
+    \clist_map_inline:nn
+      {
+        part, chapter, section, subsection, subsubsection, equation, figure,
+        table, appendix, footnote, page, theorem, definition, postulate,
+        axiom, lemma, proposition, corollary, assumption, property, example,
+        exercise, problem
+      }
+      { \cs_set:cpn { ##1 autorefname } { \vivid_text:n {##1} } }
+    \cs_set:Npn \Itemautorefname { \vivid_text:n { item } }
+  }
+\endinput

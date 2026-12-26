@@ -1,108 +1,122 @@
-# VividBooK
+# VividBook 7.0
 
-VividBook 是一套中英文 LaTeX 书籍模板，结合了 [ElegantBook](https://github.com/ElegantLaTeX/ElegantBook) 的封面和定理样式，以及 [The Legrand Orange Book](https://www.latextemplates.com/template/the-legrand-orange-book) 的章节设计。模板提供章节配图、分部小目录、跨页彩框、代码窗口和中英文参考文献。
+VividBook 是基于 `ctexbook` 的中英文 Unicode 书籍文档类。**7.0 重新设计了接口**。旧书稿请按本页重写导言区，并把定理、代码和提示框迁移到新语法。仓库根目录的 [原版 PDF](VividBook.pdf) 只作视觉参考。
 
-- [示例入口](VividBook.tex) 使用 `lang=cn`。类文件名为 [vividbook.cls](vividbook.cls)，区分大小写。
-- [仓库原版 PDF](VividBook.pdf) 用于对照原有视觉设计。新构建默认写到 `build/`。
-- [章节示例](cha/cha.tex) 演示数学环境和装饰盒。[多语言代码示例](cha/minteds.tex) 保留旧文件名，默认使用 listings。
+从 [中文最小示例](examples/minimal-zh.tex)、[英文最小示例](examples/minimal-en.tex) 或 [完整示例](VividBook.tex) 开始。技术细节见 [架构与依赖审计](docs/architecture.md)、[第一阶段验收](docs/validation.md) 和 [设计资源与后续需求](docs/design.md)。
 
-## 快速开始
+## 构建
 
-推荐使用**完整安装的 TeX Live 2026**。本次验证使用 XeLaTeX 和 LuaLaTeX、Biber 2.24、biblatex 3.23、ctex 2.6.8、xeCJK 3.11.0、tcolorbox 6.11.0 和 latexmk 4.90。其他版本未完整验证。请使用同一发行版配套的 Biber 和 biblatex。
+推荐使用装齐中文和数学字体的 TeX Live 2026。根目录执行 `make` 默认用 XeLaTeX。LuaLaTeX 使用同一份源码。示例中的文献需要发行版配套的 Biber。全部构建禁用 shell escape。
 
-在仓库根目录运行 `make` 即可构建。默认示例不需要 Python、Pygments、系统级字体注册或 shell 执行权限。图标和等宽字体使用 TeX Live 的 `fontawesome` 和 `cm-unicode`，中文字体由 ctex 选择。
-
-| 命令 | 用途 | 结果 |
+| 命令 | 用途 | 产物 |
 |---|---|---|
-| `make` 或 `make xe` | XeLaTeX 完整排版 | `build/xe/VividBook.pdf` |
-| `make lua` | LuaLaTeX 完整排版 | `build/lua/VividBook.pdf` |
-| `make fast` | XeLaTeX 写作预览 | `build/fast/VividBook.pdf` |
-| `make fast-lua` | LuaLaTeX 写作预览 | `build/fast-lua/VividBook.pdf` |
-| `make check` | 编译两份完整版并运行回归测试 | `build/check/` 以及各引擎的构建目录 |
-| `make clean` | 删除以上构建目录，保留原版 PDF | |
+| `make xe` | 中文书稿 | `build/xe/VividBook.pdf` |
+| `make lua` | 同稿换用 LuaLaTeX | `build/lua/VividBook.pdf` |
+| `make examples` | 编译两种语言和两个引擎的组合 | `build/{xe,lua}/minimal-{zh,en}.pdf` |
+| `make preview` | 略去类管理的插画 | `build/preview/VividBook.pdf` |
+| `make check` | 检查 12 份产物、参考文献、链接和错误诊断 | 另需 Python 3、pypdf、Poppler 的 pdffonts 和 pdftotext |
+| `make clean` | 清理上述构建目录 | 保留原版 PDF 和素材 |
 
-Makefile 使用 GNU Make、POSIX shell 和 latexmk。没有 Make 时，下面两条命令也能自动处理 Biber 和交叉引用。任选其一即可。
+没有 Make 时，在根目录执行以下任一命令。latexmk 会运行 Biber 并按需重编译。
 
-```sh
-latexmk -xelatex -no-shell-escape -halt-on-error -file-line-error -interaction=nonstopmode -outdir=build/xe VividBook.tex
-latexmk -lualatex -no-shell-escape -halt-on-error -file-line-error -interaction=nonstopmode -outdir=build/lua VividBook.tex
-```
+~~~sh
+latexmk -xelatex -no-shell-escape -halt-on-error -file-line-error -interaction=nonstopmode -outdir=build/xe examples/minimal-zh.tex
+latexmk -lualatex -no-shell-escape -halt-on-error -file-line-error -interaction=nonstopmode -outdir=build/lua examples/minimal-en.tex
+~~~
 
-### 手动编译
+若要编译整书，将命令末尾的文件换成 `VividBook.tex`，保留 `-outdir`，以免同名输出覆盖原版 PDF。
 
-下面使用独立的任务名，避免覆盖仓库的 `VividBook.pdf`。运行命令后，同名 PDF 和辅助文件会出现在当前目录。每次只运行一组。
+## 新建书稿
 
-**XeLaTeX**
+复制 `vividbook.cls` 和根目录全部 `vividbook-*.sty` 到书稿目录，或一起放在本地 TeX 树的 `tex/latex/vividbook/`。类会选择要加载的模块。以下示例可以直接粘贴到 `book.tex`，无需图片或文献库。
 
-```sh
-xelatex -no-shell-escape -halt-on-error -jobname=book-xe VividBook.tex
-biber book-xe
-xelatex -no-shell-escape -halt-on-error -jobname=book-xe VividBook.tex
-xelatex -no-shell-escape -halt-on-error -jobname=book-xe VividBook.tex
-```
-
-**LuaLaTeX**
-
-```sh
-lualatex -no-shell-escape -halt-on-error -jobname=book-lua VividBook.tex
-biber book-lua
-lualatex -no-shell-escape -halt-on-error -jobname=book-lua VividBook.tex
-lualatex -no-shell-escape -halt-on-error -jobname=book-lua VividBook.tex
-```
-
-如果文献、目录或标签仍提示重跑，继续用同一引擎和任务名排版，直到引用稳定。更换引擎和编译模式时请使用各自的输出目录或任务名。
-
-## 开始写书
-
-复制 `vividbook.cls` 到自己的项目。背景图和书籍封面可按需配置。不设置 `\chapterimage` 和 `\partsimage` 时使用无图标题。下面的最小示例只依赖类文件和 TeX 发行版。
-
-```tex
-\documentclass[lang=cn,math=newtx,thmcnt=section]{vividbook}
+~~~tex
+\documentclass[
+  language=zh, theme=azure, paper=a4, mode=final,
+  font=auto, math-font=termes
+]{vividbook}
+\VividSetup{
+  layout={margin=25mm, line-spacing=1.35},
+  chapter={style=modern, mini-toc=true}
+}
 \begin{document}
-\frontmatter
-\tableofcontents
-\mainmatter
-\part{基础}
-\chapter{导论}
-\section{第一节}
-\begin{theorem}[示例]\label{thm:first}
-  若 $x$ 为实数，则 $x^2\ge 0$。
+\chapter{实数}
+\section{平方}
+\begin{theorem}[非负性]\label{thm:square}
+  若 $x\in\mathbb{R}$，则 $x^2\ge 0$。
 \end{theorem}
-见定理~\ref{thm:first}。
+见\autoref{thm:square}。
 \end{document}
-```
+~~~
 
-英文书稿使用 `lang=en` 并改用英文正文。语言选项控制模板内置文字，正文和图片中的文字由作者提供。中文和英文共用同一套环境。
+## 配置
 
-| 选项 | 说明 |
-|---|---|
-| `lang=cn` / `lang=en` | 中文或英文界面。类默认英文，仓库示例选择中文 |
-| `render=full` / `render=fast` | 默认精排保留完整装饰。预览简化部分边框和阴影，示例使用动画首帧与纯文本源码预览，继续执行示例的排版区 |
-| `mode=fancy` / `mode=simple` | 彩框定理或 amsthm 定理。可与 `render` 独立组合 |
-| `thmcnt=chapter` / `thmcnt=section` | 主定理按章或按节重新编号 |
-| `toc=onecol` / `toc=twocol` | 单栏或双栏总目录。每个分部有独立小目录 |
-| `scheme=chinese` | 中文模式使用“第一章”等中文编号 |
-| `device=normal` / `device=pad` | A4 或平板页面。可搭配 `twoside` |
-| `color=blue` | 主题还可选 `green`、`cyan`、`gray`、`black`。旧 `nocolor` 选择黑色主题，独立装饰框仍保留各自配色 |
-| `result=answer` / `result=noanswer` | 显示或隐藏 `proof`、`solution`、`inline` 和 `reidai` 解答区 |
-| `math=cm` / `math=newtx` | 默认 CM 数学字体或 newtx。旧选项 `mtpro2` 另需相应字体和宏包 |
-| `chinesefont=ctexfont` | 使用 ctex 默认字体。`founder` 需方正字库，缺失时回退。`nofont` 由使用者自行设置中文字体 |
-| `cod=listings` / `cod=minted` | 默认使用 listings。旧文档可主动选择 [minted](https://ctan.org/pkg/minted)，此时需满足该宏包的 Python 和外部命令要求 |
+类选项在加载前解析。表中的布尔键可以单独写出表示 `true`。未知键、无效枚举和非法布尔值会报错。更换引擎或文献样式时使用不同输出目录，或先删除该作业的旧辅助文件。
 
-### 编号、代码与文献
+| 类选项 | 默认 | 值和效果 |
+|---|---|---|
+| `language` | `zh` | `zh` 用中文章名和中文编号，`en` 用英文章名和阿拉伯章号。两者均可混排中文 |
+| `theme` | `azure` | `azure` 蓝、`jade` 青绿、`ink` 灰黑 |
+| `paper` | `a4` | `a4`、`a5`、`b5`，均为 ISO 纸型 |
+| `twoside` | `false` | 双面模式，章节允许从任一页开始 |
+| `mode` | `final` | `draft` 跳过封面图、标志、分部底图和章图。直接写入正文的插图照常排印 |
+| `font` | `auto` | `termes`、`libertinus`、`modern`、`custom`。自动模式按中文和英文分别选 Termes、Libertinus |
+| `cjk-font` | `auto` | 优先 `yinshui`，可用已安装的 `fandol`，或选择 `custom` 自行定义 |
+| `math-font` | `auto` | 与 `font` 同名的数学预设，`font=custom` 时默认 Latin Modern Math。`math-font=custom` 由作者设置 |
+| `theorems` | `chapter` | 各类陈述独立按章或按节（`section`）编号。`none` 关闭内置定理、证明和解答 |
+| `answers` | `true` | `false` 隐藏 `solution`，独立的 `proof` 仍然显示 |
+| `boxes` | `false` | 加载分页信息框，为内置编号陈述及其星号形式添加底色和侧线 |
+| `code` | `false` | 加载逐字代码环境，支持行号、折行与选行高亮 |
+| `units` | `false` | 加载 siunitx，可写 `\qty{9.81}{\metre\per\second\squared}` |
+| `bibliography` | `none` | `numeric` 按引用顺序压缩数字编号，`authoryear` 作者年份，`gb7714` 使用 gb7714-2015 样式。启用后统一用 biblatex 和 Biber |
 
-- 定理支持 `\begin{theorem}[标题]\label{thm:key}` 和 `\begin{theorem}{标题}{key}`。星号形式不编号。`example`、`property` 和 `assumption` 支持 `[标题][完整标签]`，不需要标签时可以省略。
-- 只展示代码可用 `lstlisting`。`tcblisting` 会执行其中的 LaTeX 源码，请仅用于可信内容，并为演示和正文分别使用唯一标签。`\begin{vividcode}[4,8]{python}` 会高亮第 4 和第 8 行，结束标记应单独占一行。
-- 分部封面使用 `\partsimage{cov18.pdf}`，兼容旧写法 `\partimages`。章图用 `\chapterimage{1210.pdf}` 切换，用 `\chapterimage{}` 关闭。图片默认可放在 `figure/`。
-- 文献示例使用 `\addbibresource{reference.bib}`、`\cite{cn1,en1}` 和 `\printbibliography[heading=bibintoc]`。可用 `citestyle` 和 `bibstyle` 选择样式。默认 `bibend=biber`。如需兼容 `bibend=bibtex`，处理中文条目时请将手动命令中的 `biber` 换成 `bibtexu`。传统 BibTeX 可能截断中文姓名，biblatex 也会提示备用后端功能受限。
-- 精排版的致谢页嵌入 `demopdf/` 的 83 帧动画。播放取决于阅读器对 PDF 动画的支持。预览版显示首帧，分页可能与精排不同。
+`\VividSetup` 在导言区接受以下配置。标为可局部使用的键在正文也生效，作用域遵循 TeX 分组。
 
-## 验证与维护
+| 键 | 默认 | 作用范围 |
+|---|---|---|
+| `layout={margin=25mm}` | 四边 25 mm | 仅导言区，含页眉页脚。支持 mm、cm、in、pt、bp，取 12 mm 至纸宽的三分之一 |
+| `layout={line-spacing=1.35}` | 中文 1.3，英文 1.15 | 可局部，取 0.8 至 3 之间的十进制数，作用于基线间距 |
+| `chapter={style=modern}` | `modern` | 可局部，`plain` 使用居中标题 |
+| `chapter={mini-toc=true}` | `false` | 仅导言区，列本章各节，自动略过空目录和无编号章 |
+| `part={mini-toc=true}` | `false` | 仅导言区，列本部分各章，在下一部分、附录或后记之前结束 |
+| `chapter={image=...}` | 空 | 可局部，标题上方插图。设 `image={}` 可关闭 |
+| `part={image=...}` | 空 | 可局部，分部页底图按整页尺寸铺放，宜选匹配纸张比例的浅色图 |
+| `cover={image=...,logo=...,subtitle=...,imprint=...}` | 各项为空 | 在 `\maketitle` 之前设置。书名、作者和日期沿用 `\title`、`\author`、`\date` |
+| `theme`、`answers` | 继承类选项 | 可局部。局部行距生效时应在分组结束前结束段落 |
 
-`make check` 依次检查完整书稿和 [回归样例](tests/regression.tex)。测试覆盖正文起首的可分页框、双语目录、两种定理语法、例题与属性编号、无图章节、跨页练习、附录及文献引用。检查的是最后一遍日志，首遍引用尚未解析的提示通常会在多遍编译后消失。
+~~~tex
+{\VividSetup{theme=jade,answers=false,layout={line-spacing=1.5}}
+ \begin{exercise}计算 $3^2$。\end{exercise}
+ \begin{solution}答案是 $9$。\end{solution}
+ \par}
+~~~
 
-XeLaTeX 经 latexmk 单独调用 xdvipdfmx 时，转换器可能报告旧 FontAwesome 的内部字形名 `_444`、`_501`、`_581`、`_582`。这组提示与 PDF 的图标字符映射有关。若遇到 `Missing character` 或 `fontspec Error`，请另行排查字体文件。
+## 定理、提示和代码
 
-## 项目沿革与许可
+- 支持 `theorem`、`definition`、`postulate`、`axiom`、`lemma`、`proposition`、`corollary`、`assumption`、`property`、`example`、`exercise` 和 `problem`。统一写成 `\begin{lemma}[可选标题]\label{lem:key}`。星号形式不编号。用 amsthm 的 `\newtheorem` 增加自己的类型。
+- `remark`、`conclusion`、`proof` 和 `solution` 不编号。`solution` 会先读取正文，不适合放逐字代码。彩框中使用普通段落、列表或公式，浮动体和脚注放在框外。
+- `boxes` 提供 `VividBox`。首个可选参数取 `note`、`warning` 或 `overview`，第二个参数覆盖默认标题。`VividFrame` 接受一个 xcolor 颜色名，可自定义无标题框。
+- `code` 提供 `VividCode`，可传 fvextra 选项。示例只展示源代码，不执行其中的指令。
 
-本项目由 ElegantBook 与 The Legrand Orange Book 的二次开发版本演变而来，曾使用 gorgeousnbook 等名称，2023 年更名为 VividBook。部分装饰框和章节设计参考 A-Level-Physics、Beautybook，感谢原作者和贡献者。可参阅[原项目概述](cha/xuzhang.tex)、[更新历史](cha/change.tex)及[许可证](License)。
+~~~tex
+\begin{VividBox}[warning][单位换算]
+  先把半径换算成米。
+\end{VividBox}
+\begin{VividCode}[highlightlines={2}]
+radius = 0.25
+speed = radius * 4
+\end{VividCode}
+~~~
+
+## 字体与文献
+
+`modern` 沿用 Latin Modern。Termes 和 Libertinus 正文预设配 TeX Gyre Heros 与 Cursor。
+各字体层可以独立交给作者。设置 `font=custom` 后在导言区使用 `\setmainfont`、`\setsansfont`、`\setmonofont`。对应地，`cjk-font=custom` 使用 `\setCJKmainfont`、`\setCJKsansfont`、`\setCJKmonofont`，`math-font=custom` 使用 `\setmathfont`。[自定义示例](tests/custom.tex) 展示了按文件名设定字形的完整写法。
+
+数学符号使用 `\symbf{x}`、`\symbfit{\alpha}`、`\mathcal{F}`、`\mathbb{R}` 等命令。见 [数学检查页源码](tests/core.tex)。
+
+选用文献样式后，在导言区写 `\addbibresource{reference.bib}`，正文中用 `\cite{cn1,en1}`，文末用 `\printbibliography[heading=bibintoc]`。中文书稿建议用 `bibliography=gb7714`，需安装 biblatex-gb7714-2015。未选文献模块时不会生成 Biber 作业。
+
+## 沿革与许可
+
+本项目源自 [ElegantBook](https://github.com/ElegantLaTeX/ElegantBook) 和 [The Legrand Orange Book](https://www.latextemplates.com/template/the-legrand-orange-book)。部分设计参考 A-Level-Physics 与 Beautybook。原版资源及致谢记录见 [设计清单](docs/design.md)。许可文本见 [License](License)。
