@@ -1,6 +1,6 @@
-\section{模板内容介绍-minted环境}
-minted宏包,nginx抄录环境
-\begin{minted}{nginx}
+\section{模板内容介绍-多语言代码}
+nginx抄录环境
+\begin{vividcode}{nginx}
     worker_processes 1; # 只启动一个工作进程
     events {
         worker_connections 1024; # 每个工作进程最大连接数为1023
@@ -14,15 +14,15 @@ minted宏包,nginx抄录环境
             error_page 500 502 503 504 /50x.html;
         }
     }
-\end{minted}
+\end{vividcode}
 
-minted宏包,shell抄录环境
-\begin{minted}{shell}
+shell抄录环境
+\begin{vividcode}{shell}
 [root@localhost nginx]$ pwd
-\end{minted}
+\end{vividcode}
 
-minted宏包,python抄录环境
-\begin{minted}{python}
+python抄录环境
+\begin{vividcode}{python}
 def main(): # 主函数
     pool = multiprocessing.Pool(processes=2) # 定义2个大小的进程池
     for item in range(10): # 创建10个进程
@@ -30,19 +30,19 @@ def main(): # 主函数
         print(result.get()) # 获取进程返回结果
     pool.close() # 执行完毕后关闭进程池
     pool.join() # 等待进程池执行完毕
-\end{minted}
+\end{vividcode}
 
-minted宏包,vim抄录环境
-\begin{minted}{vim}
+vim抄录环境
+\begin{vividcode}{vim}
 [root@localhost nginx]$~ tree conf/
 conf/
     ├── fastcgi.conf
     ├── fastcgi.conf.default
     └── win-utf
-\end{minted}
+\end{vividcode}
 %
 指定行高亮
-\begin{minted}[highlightcolor=cyan!40,firstnumber=1,highlightlines={4,8}]{python}
+\begin{vividcode}[4,8]{python}
 INSTALLED_APPS = [
     "django.contrib.admin",
     "django.contrib.auth",
@@ -52,19 +52,26 @@ INSTALLED_APPS = [
     "django.contrib.staticfiles",
     'polls.apps.PollsConfig',
 ]
-\end{minted}
+\end{vividcode}
 
 
 \section{模板使用方法-必要环境}
 
-发行版安装与更新, 本模板测试环境为:Win11 22H2 + TeXLive 2023, 默认编译方式为XeLaTeX,
-由于宏包版本问题，本模板不支持C\TeX{} 套装，请务必安装\TeX Live/Mac\TeX{}。更多关于\TeX{} Live 的安装使
-用以及C\TeX{}与\TeX Live的兼容、系统路径问题，请参考官方文档或啸行大佬的\href{https://github.com/OsbertWang/install-latex-guide-zh-cn/releases/}{一份简短的关于安装\LaTeX{} 安装的介绍}。
+推荐使用完整的 \TeX{} Live 2026。默认代码环境使用 \texttt{listings}，
+无需 Python、Pygments 或额外的命令执行权限。
+在项目根目录依次运行以下命令，生成包含目录和参考文献的完整示例。
+\begin{vividcode}{shell}
+xelatex VividBook.tex
+biber VividBook
+xelatex VividBook.tex
+xelatex VividBook.tex
+\end{vividcode}
+也可以把上述命令中的 \texttt{xelatex} 全部改为 \texttt{lualatex}。
+切换引擎前请清理构建目录。
 
-此外由于模板使用了minted 宏包, 因此在使用过程中, 必须要安装python, 以及python 的第三方库Pygments.
-并且在编译选项中添加\md{\texttt{-shell-escape}}内容, 才可以进行编译,
+旧文档可显式使用 \texttt{cod=minted}。
 
-或者使用命令行编译:
-\begin{minted}{vim}
-xelatex.exe -shell-escape -synctex=1 -interaction=nonstopmode vividbook.tex
-\end{minted}
+\section{中英文参考文献}
+用 \verb|\cite{cn1,en1}| 可以同时引用中文和英文条目，例如
+方军雄对信贷资金配置的研究和 Quadrini 对金融摩擦的综述\cite{cn1,en1}。
+文末的参考文献表由 \texttt{biblatex} 生成，默认使用 Biber 处理文献数据。

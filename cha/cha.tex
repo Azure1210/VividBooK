@@ -8,11 +8,11 @@
     \pgfornament[width=0.36\linewidth,color=lsp]{88}
 \end{center}
 \section{模板历史概述}
-2019年5月10日左右,在\href{latexstudio论坛}{www.latexstudio.net}看见了
+2019年5月10日左右,在\href{https://www.latexstudio.net/}{www.latexstudio.net}看见了
 \href{https://www.latexstudio.net/archives/10715.html}{LaTeX排版的《热力学与统计物理导论》},该排版作品由超理汉化组制作的,模板应源自于\href{http://www.latextemplates.com/template/the-legrand-orange-book}{《The Legrand Orange Book》},这本书模板具有优雅的布局，带有漂亮的标题页和部分/章节标题。后面遇见了\href{https://elegantlatex.org/}{Elegant\LaTeX{} 系列模板},ElegantLATEX 项目组致力于打造一系列美观、优雅、简便的模板方便用户使用。目前由
 ElegantNote，ElegantBook，ElegantPaper 组成，分别用于排版笔记，书籍和工作论文。该模板提供了优秀的封面设计,目录设计,及各种定制化的盒子,颜色丰富。
 
-自此开始将两个模板进行魔改,主要是将《The Legrand Orange Book》该模板上章节封面设计,目录设计等内容,移植到ElegantBook上,2022年1月4日该魔改模板以上传到\href{latexstudio论坛}{www.latexstudio.net}上.至此第一个版本version2.1诞生。而后由于种种原因,具体可见模板历史,VividBook系列模板诞生,目前模板仅在QQ群中开放测试!
+自此开始将两个模板进行魔改,主要是将《The Legrand Orange Book》该模板上章节封面设计,目录设计等内容,移植到ElegantBook上,2022年1月4日该魔改模板以上传到\href{https://www.latexstudio.net/}{www.latexstudio.net}上.至此第一个版本version2.1诞生。而后由于种种原因,具体可见模板历史,VividBook系列模板诞生,目前模板仅在QQ群中开放测试!
 
 VividBook是一个灵感源自于"ElegantBook"的LATEX书籍模板，它旨在为用户提供一个生动、活泼的文档撰写体验。该模板充满了丰富多彩的二次元插图，以动漫风格为特色，为读者带来独特而有趣的阅读感受。
 
@@ -86,7 +86,7 @@ VividBook的特点包括：
 
 \subsection{定理环境}
 由于本模板使用了tcolorbox 宏包来定制定理类环境，所以和普通的定理环境的使用有些许区别，由于抄录环境某些奇怪设置,导致实际运行的结果,和正常书写有些地方存在色差,所以两者都写了,定理类环境的
-使用方法如下：\md{其他类环境使用类似,当然也有一些不类似的,这边还没有测试,祝好运!}
+使用方法如下：\md{其他类环境使用类似,当然也有一些不类似的,请参照各环境的示例。}
 \begin{lstlisting}[backgroundcolor=\color{gray!5},framerule=1pt,frame=tb,numbers=left,
     numberstyle=\tiny\color{black},]
 \begin{theorem}{theorem name}{label}
@@ -97,7 +97,7 @@ VividBook的特点包括：
 \subsubsection{数学环境-定义}
 具体示例如下所示:
 \begin{tcblisting}{}
-\begin{definition}[可积性] \label{def:int2} 
+\begin{definition}[可积性] \label{def:int2}
 设 $ f(x)=\sum\limits_{i=1}^{k} a_i \chi_{A_i}(x)$ 是 $E$ 上的\textbf{非负简单函数}，中文其中 $\{A_1,A_2,\ldots,A_k\}$ 是 $E$ 上的一个可测分割，$a_1,a_2,\ldots,a_k$ 是非负实数。定义 $f$ 在 $E$ 上的积分为 $\int_{a}^b f(x)$
 \begin{equation}\label{inter}
 \int_{E} f dx = \sum_{i=1}^k a_i m(A_i) \pi \alpha\beta\sigma\gamma\nu\xi\epsilon\varepsilon. \oint_{a}^b\ointop_{a}^b\prod_{i=1}^n
@@ -108,9 +108,9 @@ VividBook的特点包括：
 \ref{def:int2}
 
 带*环境,没有标号
-\begin{definition*}[可积性] \label{def:int} 
+\begin{definition*}[可积性]
     设 $ f(x)=\sum\limits_{i=1}^{k} a_i \chi_{A_i}(x)$ 是 $E$ 上的\textbf{非负简单函数}，中文其中 $\{A_1,A_2,\ldots,A_k\}$ 是 $E$ 上的一个可测分割，$a_1,a_2,\ldots,a_k$ 是非负实数。定义 $f$ 在 $E$ 上的积分为 $\int_{a}^b f(x)$
-    \begin{equation}\label{inter}
+    \begin{equation}\label{inter-star}
         \int_{E} f dx = \sum_{i=1}^k a_i m(A_i) \pi \alpha\beta\sigma\gamma\nu\xi\epsilon\varepsilon. \oint_{a}^b\ointop_{a}^b\prod_{i=1}^n
     \end{equation}
     一般情况下 $0 \leq \int_{E} f dx \leq \infty$。若 $\int_{E} f dx < \infty$，则称 $f$ 在 $E$ 上可积。
@@ -119,18 +119,18 @@ VividBook的特点包括：
 \subsubsection{数学环境-定理}
 具体示例如下所示:
 \begin{tcblisting}{breakable}
-\begin{theorem}[Fubini 定理] \label{thm:fubi} 
+\begin{theorem}[Fubini 定理] \label{thm:fubi-demo}
     （1）若 $f(x,y)$ 是 $\mathcal{R}^p\times\mathcal{R}^q$ 上的非负可测函数，则对几乎处处的 $x\in \mathcal{R}^p$，$f(x,y)$ 作为 $y$ 的函数是 $\mathcal{R}^q$上的非负可测函数，$g(x)=\int_{\mathcal{R}^q}f(x,y) dy$ 是 $\mathcal{R}^p$ 上的非负可测函数。并且:
     \begin{equation}
-        \label{eq:461}
+        \label{eq:461-demo}
         \int_{\mathcal{R}^p\times\mathcal{R}^q} f(x,y) dxdy=\int_{\mathcal{R}^p}\left(\int_{\mathcal{R}^q}f(x,y)dy\right)dx.
     \end{equation}
-    
-    （2）若 $f(x,y)$ 是 $\mathcal{R}^p\times\mathcal{R}^q$ 上的可积函数，则对几乎处处的 $x\in\mathcal{R}^p$，$f(x,y)$ 作为 $y$ 的函数是 $\mathcal{R}^q$ 上的可积函数，并且 $g(x)=\int_{\mathcal{R}^q}f(x,y) dy$ 是 $\mathcal{R}^p$ 上的可积函数。而且~\ref{eq:461} 成立。
+
+    （2）若 $f(x,y)$ 是 $\mathcal{R}^p\times\mathcal{R}^q$ 上的可积函数，则对几乎处处的 $x\in\mathcal{R}^p$，$f(x,y)$ 作为 $y$ 的函数是 $\mathcal{R}^q$ 上的可积函数，并且 $g(x)=\int_{\mathcal{R}^q}f(x,y) dy$ 是 $\mathcal{R}^p$ 上的可积函数。而且~\ref{eq:461-demo} 成立。
 \end{theorem}
 \end{tcblisting}
 
-\begin{theorem}[Fubini 定理] \label{thm:fubi} 
+\begin{theorem}[Fubini 定理] \label{thm:fubi}
 （1）若 $f(x,y)$ 是 $\mathcal{R}^p\times\mathcal{R}^q$ 上的非负可测函数，则对几乎处处的 $x\in \mathcal{R}^p$，$f(x,y)$ 作为 $y$ 的函数是 $\mathcal{R}^q$ 上的非负可测函数，$g(x)=\int_{\mathcal{R}^q}f(x,y) dy$ 是 $\mathcal{R}^p$ 上的非负可测函数。并且
 \begin{equation}
 \label{eq:461}
@@ -141,33 +141,16 @@ VividBook的特点包括：
 \end{theorem}
 
 带*环境,没有标号
-\begin{theorem*}[Fubini 定理] \label{thm:fubi} 
+\begin{theorem*}[Fubini 定理]
 （1）若 $f(x,y)$ 是 $\mathcal{R}^p\times\mathcal{R}^q$ 上的非负可测函数，则对几乎处处的 $x\in \mathcal{R}^p$，$f(x,y)$ 作为 $y$ 的函数是 $\mathcal{R}^q$ 上的非负可测函数，$g(x)=\int_{\mathcal{R}^q}f(x,y) dy$ 是 $\mathcal{R}^p$ 上的非负可测函数。并且
 \begin{equation}
-\label{eq:461}
+\label{eq:461-star}
 \int_{\mathcal{R}^p\times\mathcal{R}^q} f(x,y) dxdy=\int_{\mathcal{R}^p}\left(\int_{\mathcal{R}^q}f(x,y)dy\right)dx.
 \end{equation}
 
-（2）若 $f(x,y)$ 是 $\mathcal{R}^p\times\mathcal{R}^q$ 上的可积函数，则对几乎处处的 $x\in\mathcal{R}^p$，$f(x,y)$ 作为 $y$ 的函数是 $\mathcal{R}^q$ 上的可积函数，并且 $g(x)=\int_{\mathcal{R}^q}f(x,y) dy$ 是 $\mathcal{R}^p$ 上的可积函数。而且~\ref{eq:461} 成立。
+（2）若 $f(x,y)$ 是 $\mathcal{R}^p\times\mathcal{R}^q$ 上的可积函数，则对几乎处处的 $x\in\mathcal{R}^p$，$f(x,y)$ 作为 $y$ 的函数是 $\mathcal{R}^q$ 上的可积函数，并且 $g(x)=\int_{\mathcal{R}^q}f(x,y) dy$ 是 $\mathcal{R}^p$ 上的可积函数。而且~\ref{eq:461-star} 成立。
 \end{theorem*}
 
-
-
-%定理环境2:源于另一个模板,忘记删了!
-%\begin{mytheo}{拉格朗日中值定理}{chukan}
-%    区間$[\alpha,\beta]$で連続な関数$f(x)$について，
-%    $f(\alpha)$と$f(\beta)$の間にある任意の実数$c$に対して，
-%    ある実数$k\in (\alpha,\beta)$を，$f(k)=c$を
-%    満たすようにとることが出来る。
-%\end{mytheo}
-
-%\begin{tcblisting}{breakable}
-%\begin{mytheo}{拉格朗日中值定理}{chukan}
-%    区間$[\alpha,\beta]$で連続な関数$f(x)$について，
-%    $f(\alpha)$と$f(\beta)$の間にある任意の実数$c$に対して，
-%\end{mytheo}
-%\end{tcblisting}
-%
 \subsubsection{数学环境-公理}
 具体示例如下所示:
 \begin{tcblisting}{}
@@ -175,12 +158,12 @@ VividBook的特点包括：
 皮亚诺的这五条公理用非形式化的方法叙述如下：
 \begin{enumerate}
 \item 1是自然数；
-\item 每一个确定的自然数a，都有一个确定的后继数$a'$，$a'$也是自然数, 
+\item 每一个确定的自然数a，都有一个确定的后继数$a'$，$a'$也是自然数,
 (一个数的后继数就是紧接在这个数后面的数，例如，1的后继数是2，2的后继数是3等等);
-\item 对于每个自然数$b、c，b=c$当且仅当b的后继数=c的后继数；
+\item 对于每个自然数$b$、$c$，$b=c$当且仅当b的后继数=c的后继数；
 \item 1不是任何自然数的后继数；
-\item 任意关于自然数的命题，如果证明了它对自然数1是对的，又假定它对自然数n为真时，可以证明它对n'也真， 
-那么，命题对所有自然数都真。（这条公理保证了数学归纳法的正确性）
+\item 任意关于自然数的命题，如果证明了它对自然数1是对的，又假定它对自然数n为真时，
+可以证明它对n'也真，那么，命题对所有自然数都真。（这条公理保证了数学归纳法的正确性）
 \end{enumerate}
 若将0也视作自然数，则公理中的1要换成0。
 \end{axiom}
@@ -190,7 +173,7 @@ VividBook的特点包括：
     \begin{enumerate}
         \item 1是自然数；
         \item 每一个确定的自然数a，都有一个确定的后继数$a'$，$a'$也是自然数,(一个数的后继数就是紧接在这个数后面的数，例如，1的后继数是2，2的后继数是3等等);
-        \item 对于每个自然数$b、c，b=c$当且仅当b的后继数=c的后继数；
+        \item 对于每个自然数$b$、$c$，$b=c$当且仅当b的后继数=c的后继数；
         \item 1不是任何自然数的后继数；
         \item 任意关于自然数的命题，如果证明了它对自然数1是对的，又假定它对自然数n为真时，可以证明它对n'也真，那么，命题对所有自然数都真。（这条公理保证了数学归纳法的正确性）
     \end{enumerate}
@@ -203,44 +186,43 @@ VividBook的特点包括：
 皮亚诺的这五条公理用非形式化的方法叙述如下：
 \begin{enumerate}
 \item 1是自然数；
-\item 每一个确定的自然数a，都有一个确定的后继数$a'$，$a'$也是自然数, 
+\item 每一个确定的自然数a，都有一个确定的后继数$a'$，$a'$也是自然数,
 (一个数的后继数就是紧接在这个数后面的数，例如，1的后继数是2，2的后继数是3等等);
-\item 对于每个自然数$b、c，b=c$当且仅当b的后继数=c的后继数；
+\item 对于每个自然数$b$、$c$，$b=c$当且仅当b的后继数=c的后继数；
 \item 1不是任何自然数的后继数；
-\item 任意关于自然数的命题，如果证明了它对自然数1是对的，又假定它对自然数n为真时，可以证明它对n'也真， 
-那么，命题对所有自然数都真。（这条公理保证了数学归纳法的正确性）
+\item 任意关于自然数的命题，如果证明了它对自然数1是对的，又假定它对自然数n为真时，
+可以证明它对n'也真，那么，命题对所有自然数都真。（这条公理保证了数学归纳法的正确性）
 \end{enumerate}
 若将0也视作自然数，则公理中的1要换成0。
 \end{postulate}
 \end{tcblisting}
-\begin{postulate}{皮亚诺公设}      
+\begin{postulate}{皮亚诺公设}
     皮亚诺的这五条公理用非形式化的方法叙述如下：
     \begin{enumerate}
         \item 1是自然数；
-        \item 每一个确定的自然数a，都有一个确定的后继数$a'$，$a'$也是自然数, 
+        \item 每一个确定的自然数a，都有一个确定的后继数$a'$，$a'$也是自然数,
         (一个数的后继数就是紧接在这个数后面的数，例如，1的后继数是2，2的后继数是3等等);
-        \item 对于每个自然数$b、c，b=c$当且仅当b的后继数=c的后继数；
+        \item 对于每个自然数$b$、$c$，$b=c$当且仅当b的后继数=c的后继数；
         \item 1不是任何自然数的后继数；
-        \item 任意关于自然数的命题，如果证明了它对自然数1是对的，又假定它对自然数n为真时，可以证明它对n'也真， 
+        \item 任意关于自然数的命题，如果证明了它对自然数1是对的，又假定它对自然数n为真时，可以证明它对n'也真，
         那么，命题对所有自然数都真。（这条公理保证了数学归纳法的正确性）
     \end{enumerate}
     若将0也视作自然数，则公理中的1要换成0。
 \end{postulate}
 
-\begin{postulate*}{皮亚诺公设}      
+\begin{postulate*}{皮亚诺公设}
 皮亚诺的这五条公理用非形式化的方法叙述如下：
 \begin{enumerate}
     \item 1是自然数；
-    \item 每一个确定的自然数a，都有一个确定的后继数$a'$，$a'$也是自然数, 
+    \item 每一个确定的自然数a，都有一个确定的后继数$a'$，$a'$也是自然数,
     (一个数的后继数就是紧接在这个数后面的数，例如，1的后继数是2，2的后继数是3等等);
-    \item 对于每个自然数$b、c，b=c$当且仅当b的后继数=c的后继数；
+    \item 对于每个自然数$b$、$c$，$b=c$当且仅当b的后继数=c的后继数；
     \item 1不是任何自然数的后继数；
-    \item 任意关于自然数的命题，如果证明了它对自然数1是对的，又假定它对自然数n为真时，可以证明它对n'也真， 
+    \item 任意关于自然数的命题，如果证明了它对自然数1是对的，又假定它对自然数n为真时，可以证明它对n'也真，
     那么，命题对所有自然数都真。（这条公理保证了数学归纳法的正确性）
 \end{enumerate}
 若将0也视作自然数，则公理中的1要换成0。
 \end{postulate*}
-
 
 \subsubsection{数学环境-引理}
 具体示例如下所示:
@@ -256,8 +238,6 @@ VividBook的特点包括：
 \begin{lemma*}[某某引理]
 已知函数 $y=f[g(x)]$, 若 $u=g(x)$ 在区间 $(\mathrm{a}, \mathrm{b})$ 上是增函数, 其值域 $(\mathrm{c}, \mathrm{d})$, 又函数 $y=f(u)$ 在 $(\mathrm{c}, \mathrm{d})$ 上也 是增函数, 那么复合函数 $y=f[g(x)]$ 在 $(\mathrm{a}, \mathrm{b})$ 上是增函数。
 \end{lemma*}
-
-
 
 \subsubsection{数学环境-命题}
 具体示例如下所示:
@@ -275,21 +255,7 @@ VividBook的特点包括：
     在域 $F$ 上的线性空间 $V$ 中,设向量组 $\alpha_{1}, \cdots, \alpha_{s}$ 线性无关,则向量 $\beta$ 可以由向 量组 $\alpha_{1}, \cdots, \alpha_{s}$ 线性表出的充分必要条件是 $\alpha_{1}, \cdots, \alpha_{s}, \beta$ 线性相关。
 \end{proposition*}
 
-
 %%
-%源于其他的模板的命题环境!
-%\begin{myprop}{拉格朗日中值定理的推广命题}{}
-%    区間$[\alpha,\beta]$で連続な関数$f(x)$について，
-%    $f(\alpha)f(\beta)<0$ならば，方程式$f(x)=0$は$\alpha<x<\beta$の範囲に少なくとも1つの実数解をもつ。
-%\end{myprop}
-%\begin{tcblisting}{}
-%\begin{myprop}{拉格朗日中值定理的推广命题}{}
-%    区間$[\alpha,\beta]$で連続な関数$f(x)$について，
-%    $f(\alpha)f(\beta)<0$ならば，方程式$f(x)=0$は$\alpha<x<\beta$の範囲に少なくとも1つの実数解をもつ。
-%\end{myprop}
-%\end{tcblisting}
-%
-%
 \subsubsection{数学环境-推论}
 具体示例如下所示:
 \begin{corollary}
@@ -315,12 +281,12 @@ VividBook的特点包括：
 \end{property}
 \end{tcblisting}
 %%
-\begin{conclusion}[无序号性质,任意标题]
+\begin{conclusion}[无序号结论,任意标题]
     这是结论环境1 行列式的转置和原行列式的值相等
     $$\left|\boldsymbol{A}^{\prime}\right|=|\boldsymbol{A}|$$
 \end{conclusion}
 \begin{tcblisting}{}
-\begin{conclusion}[无序号性质,任意标题]
+\begin{conclusion}[无序号结论,任意标题]
     这是结论环境1 行列式的转置和原行列式的值相等
     $$\left|\boldsymbol{A}^{\prime}\right|=|\boldsymbol{A}|$$
 \end{conclusion}
@@ -336,50 +302,16 @@ VividBook的特点包括：
 \begin{assumption}[类型二]
     这是假设环境1 行列式的转置和原行列式的值相等$\left|\boldsymbol{A}^{\prime}\right|=|\boldsymbol{A}|$
 \end{assumption}
-%\subsubsection{数学环境-证明}
-%具体示例如下所示:
-%\begin{proof}
-%    从上例(2)证明过程看出:
-%从该例子证明中可知形如$a_1 I+a_2 C+a_3 C^3+\cdots+a_n C^{n-1}$的矩阵一定是循环矩阵,其第一行\newline
-%为$a_1,a_2,\cdots,a_n$.
-%\end{proof}
-%\begin{tcblisting}{}
-%\begin{proof}
-%    从上例(2)证明过程看出,从该例子证明中可知形如$a_1 I+a_2 C+a_3 C^3+\cdots+a_n C^{n-1}$的矩阵一定是循环矩阵,其第一行为$a_1,a_2,\cdots,a_n$.
-%\end{proof}
-%\end{tcblisting}
-%\begin{kousiki}{证明}
-%    不怎么好看的证明盒子![可任意修改证明二字]
-%    angular frequency: $\omega = 2\pi f = 2\pi\times1.5 = 3 \pi \radps$
-%    initial displacement $x(0) = 0$
-%    for displacement-time relation, we use sine function
-%    \begin{equation*}
-%        x(t) = - x_0 \cos\omega t \RA x = - 5.0\sin(3\pi t) \teoe
-%    \end{equation*}
-%    
-%\end{kousiki}
-%\begin{tcblisting}{}
-%\begin{kousiki}{证明}
-%    不怎么好看的证明盒子!
-%    angular frequency: $\omega = 2\pi f = 2\pi\times1.5 = 3 \pi \radps$
-%    initial displacement $x(0) = 0$
-%    for displacement-time relation, we use sine function
-%    \begin{equation*}
-%        x(t) = - x_0 \cos\omega t \RA x = - 5.0\sin(3\pi t) \teoe
-%    \end{equation*}
-%\end{kousiki}
-%\end{tcblisting}
-%
 \subsubsection{数学环境-例题\&练习}
 具体示例如下所示:
 \begin{example}[][exam:1.1]
-    \label{example:fixed point method 21}
+
     设$\displaystyle x_1=1,x_2=\frac{1}{2},x_{n+1}=\frac{1}{1+x_n}$,求$\displaystyle\lim_{n\to\infty}x_n$.
 \end{example}
-\ref{example:fixed point method 21}
+\ref{exam:1.1}
 \begin{tcblisting}{}
-\begin{example}[][exam:1.1]
-    \label{example:fixed point method 2}
+\begin{example}[][exam:demo]
+
     设$\displaystyle x_1=1,x_2=\frac{1}{2},x_{n+1}=\frac{1}{1+x_n}$,求$\displaystyle\lim_{n\to\infty}x_n$.
 \end{example}
 \end{tcblisting}
@@ -482,7 +414,7 @@ VividBook的特点包括：
     environment content
 \end{ascolorbox1}
 \end{lstlisting}
-这是tcolorbox 手册自带框的黑白版本，支持分页。\md{[⟨subtitle⟩]}是选择项，\md{[⟨option⟩]} 可以自动加定义。
+这是tcolorbox 手册自带框的黑白版本，支持分页。\optionarg{subtitle}是选择项，\optionarg{option} 可以自动加定义。
 
 \begin{ascolorbox3}{标题}
     \zhlipsum[1]
@@ -513,7 +445,7 @@ VividBook的特点包括：
     environment content
 \end{ascolorbox4}
 \end{lstlisting}
-这是移植样式，可以通过修改\md{[⟨length⟩]}来修改实线与虚线的宽度。四个角的正方形和圆弧
+这是移植样式，可以通过修改\optionarg{length}来修改实线与虚线的宽度。四个角的正方形和圆弧
 也会跟着这一个值进行变化，其默认宽度为3，如果在双栏环境里，推荐改为2 版面看起来更加整洁。
 
 \begin{ascolorbox5}[子标题]{标题}
@@ -529,7 +461,7 @@ VividBook的特点包括：
     environment content
 \end{ascolorbox5}
 \end{lstlisting}
-这是移植的样式，可以通过修改\md{[⟨color⟩]}来修改颜色。可在\md{[⟨option⟩]}中指定框架颜色，标题颜色和字符颜色。
+这是移植的样式，可以通过修改\optionarg{color}来修改颜色。可在\optionarg{option}中指定框架颜色，标题颜色和字符颜色。
 
 \begin{ascolorbox9}{标题}
     \zhlipsum[1]
@@ -540,7 +472,7 @@ VividBook的特点包括：
     environment content
 \end{ascolorbox9}
 \end{lstlisting}
-这是移植的样式，可以通过\md{[⟨number⟩]}来指定重复小球的个数，默认数值为3。若是在双栏排
+这是移植的样式，可以通过\optionarg{number}来指定重复小球的个数，默认数值为3。若是在双栏排
 版的时候推荐修改数值为2。
 
 \begin{ascolorbox10}[子标题]{标题}
@@ -556,9 +488,8 @@ VividBook的特点包括：
     environment content
 \end{ascolorbox10}
 \end{lstlisting}
-只有底部和顶部的框线，可以通过\md{[⟨thickness⟩]} 来修改线的粗细，默认值是0.8。框的左右缩进宽度为2mm，如果想增加缩进宽度，可以通过修改\texttt{/tcb/ enlarge left by }和\texttt{/tcb/enlarge
+只有底部和顶部的框线，可以通过\optionarg{thickness} 来修改线的粗细，默认值是0.8。框的左右缩进宽度为2mm，如果想增加缩进宽度，可以通过修改\texttt{/tcb/ enlarge left by }和\texttt{/tcb/enlarge
 right by }来调整缩进的宽度。选项可以在保证框的宽度的同时改变左右边距，因此用户可以根据需求调整。
-
 
 \begin{ascolorbox11}[子标题]{标题}
     \zhlipsum[1]
@@ -569,7 +500,7 @@ right by }来调整缩进的宽度。选项可以在保证框的宽度的同时�
     environment content
 \end{ascolorbox11}
 \end{lstlisting}
-只有底部和顶部的框线，可以通过\md{[⟨length⟩]}来调整四角的正方形的尺寸，默认值是4pt，双栏排版时，推
+只有底部和顶部的框线，可以通过\optionarg{length}来调整四角的正方形的尺寸，默认值是4pt，双栏排版时，推
 荐设置小一些。
 %
 \begin{ascolorbox17}[子标题]{标题}
@@ -585,7 +516,7 @@ right by }来调整缩进的宽度。选项可以在保证框的宽度的同时�
     environment content
 \end{ascolorbox17}
 \end{lstlisting}
-这是一个括号样式的框，可以通过\md{[⟨color⟩]}来调整线条的颜色，如果颜色设置为白色，则只包括括号部
+这是一个括号样式的框，可以通过\optionarg{color}来调整线条的颜色，如果颜色设置为白色，则只包括括号部
 分。
 
 \begin{ascolorbox19}[子标题]{标题}
@@ -602,7 +533,7 @@ right by }来调整缩进的宽度。选项可以在保证框的宽度的同时�
     environment content
 \end{ascolorbox19}
 \end{lstlisting}
-这是ascolorbox 原创的样式，可以通过[\md{[⟨length⟩]}来调整两根线的距离，默认值是\textbf{2pt}。左上部分为
+这是ascolorbox 原创的样式，可以通过\optionarg{length}来调整两根线的距离，默认值是\textbf{2pt}。左上部分为
 \textbf{black!40!white}，正方形部分为\textbf{black!70!white}，右下部分为黑色。
 
 \subsection{ascbox类移植盒子-单行盒子}
@@ -611,112 +542,101 @@ right by }来调整缩进的宽度。选项可以在保证框的宽度的同时�
 
 \begin{tcblisting}{sidebyside}
     \ascboxA{This is my title}
-    
+
     \ascboxB{This is my title}
 \end{tcblisting}
 
 通过在 \verb|{type}| 中指定 A 到 E 之一可以更改输出格式。 默认输出格式为 A。 您可以通过在 \verb|{type}| 之前添加 \verb|*|来反转色调。
 \begin{tcblisting}{sidebyside}
     \ascboxB[B]{This is my title}
-    
-    \ascboxB*[B]{This is my title} 
+
+    \ascboxB*[B]{This is my title}
 \end{tcblisting}
 
-\
 \begin{tcblisting}{sidebyside}
     \ascboxB[C]{This is my title}
-    
+
     \ascboxB*[C]{This is my title}
 \end{tcblisting}
 \begin{tcblisting}{sidebyside}
     \ascboxB[D]{This is my title}
-    
+
     \ascboxB*[D]{This is my title}
 \end{tcblisting}
 \begin{tcblisting}{sidebyside}
     \ascboxB[E]{This is my title}
-    
+
     \ascboxB*[E]{This is my title}
 \end{tcblisting}
-
 
 在 \verb|{option}| 之后，可以用\verb|*|删除标题的下划线。 因此，如果添加两个\verb|*|，则输出将为“颜色反转+没有下划线”。
 
 \begin{tcblisting}{sidebyside}
-    \ascboxB**{This is my title} 
+    \ascboxB**{This is my title}
 \end{tcblisting}
 
 如果要取消下划线、却又不要反转色调，则必须大括号指定省略options。
 \begin{tcblisting}{sidebyside}
     \ascboxB[A][]*{This is my title}
-    
+
     \ascboxB*[C][]*{This is my title}
 \end{tcblisting}
-
 
 \begin{lstlisting}[backgroundcolor=\color{gray!5},framerule=1pt,frame=tb,numbers=left,
     numberstyle=\tiny\color{black},]
 \ascboxJ<star>[<type>][<options>]<star>{<title>}
 \end{lstlisting}
 
-
 \begin{tcblisting}{sidebyside}
     \ascboxJ{This is my title}
-    
+
     \ascboxJ*{This is my title}
 \end{tcblisting}
 
 \begin{tcblisting}{sidebyside}
     \ascboxJ[B]{This is my title}
-    
+
     \ascboxJ*[B]{This is my title}
 \end{tcblisting}
 
-
-
 \begin{tcblisting}{sidebyside}
     \ascboxJ[C]{This is my title}
-    
+
     \ascboxJ*[C]{This is my title}
 \end{tcblisting}
 
 \begin{tcblisting}{sidebyside}
     \ascboxJ[D]{This is my title}
-    
+
     \ascboxJ*[D]{This is my title}
 \end{tcblisting}
 
-
 \begin{tcblisting}{sidebyside}
     \ascboxJ[E]{This is my title}
-    
+
     \ascboxJ*[E]{This is my title}
 \end{tcblisting}
 
 \begin{tcblisting}{sidebyside}
     \ascboxJ[F]{This is my title}
-    
+
     \ascboxJ*[F]{This is my title}
 \end{tcblisting}
 
 \begin{tcblisting}{sidebyside}
     \ascboxJ[G]{This is my title}
-    
+
     \ascboxJ*[G]{This is my title}
 \end{tcblisting}
 
 \begin{tcblisting}{sidebyside}
     \ascboxJ[H]{This is my title}
-    
+
     \ascboxJ*[H]{This is my title}
 \end{tcblisting}
 
 不要问为啥没有ascbox其他类盒子,因为我给删了!想要看其他类盒子都有那些,可以去:
 \href{https://www.latexstudio.net/index/details/index/mid/2314.html}{latexstudio论坛}去看看这个老版本,如果对这个有要求的话,可以补充上去!
-
-
-
-
 
 \subsection{补充环境}
 
@@ -724,19 +644,17 @@ right by }来调整缩进的宽度。选项可以在保证框的宽度的同时�
 $\boxed{ F_c = m\frac{v^2}{r} = m\omega^2r}$
 \end{tcblisting}
 
-
 \begin{tcblisting}{sidebyside}
-\keypoint{centripetal acceleration} 
+\keypoint{centripetal acceleration}
 \end{tcblisting}
 %
 \begin{tcblisting}{sidebyside}
-\md{centripetal acceleration} 
+\md{centripetal acceleration}
 \end{tcblisting}
 %
 \begin{tcblisting}{sidebyside}
 \cmt unit of: $[\omega] = \radps$.
 \end{tcblisting}
-
 
 \begin{tcblisting}{sidebyside}
 \sol  unit of: $[\omega] = \radps$.
@@ -791,7 +709,6 @@ $\boxed{ F_c = m\frac{v^2}{r} = m\omega^2r}$
 
 \end{ysbox}
 
-
 \section{模板内容介绍-抄录环境}
 可以跨页的环境!
 \hdrule{rsync参数}
@@ -819,7 +736,6 @@ $\boxed{ F_c = m\frac{v^2}{r} = m\omega^2r}$
     \end{center}
     \rightline{——《原神》· 可莉}
 \end{ascolorbox5}
-
 
 自定义环境,总觉得很奇怪!
 \begin{mycmd2}{[root@azurekite /]\#}
@@ -872,6 +788,7 @@ def main(): # 主函数
 \end{lstlisting}
 \end{macboxd}
 
-\section{模板使用问题-编译过慢}
-目前检测到, 编译过慢的问题, 一是由于加载了太多了盒子的缘故,
-第二part 设计会严重拉低编译速度, 目测每一个part 拉低9 秒左右, 因此在使用过程中, 可以先不加part 进行编译!
+\section{模板使用问题-编译速度}
+代码与效果并排展示时，示例会同时排印源码并运行其中的命令。
+书稿中只需展示源码时可用 \texttt{lstlisting}，需要展示运行效果时再用
+\texttt{tcblisting}。分部封面和小目录可在写作过程中保留。

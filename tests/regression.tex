@@ -1,0 +1,67 @@
+% Run via "make check" from the project root. The body is deliberately
+% English so a missing translation in the English interface is visible.
+\providecommand{\DoNotLoadEpstopdf}{}
+\documentclass[thmcnt=section,newtx]{vividbook}
+\addbibresource{reference.bib}
+\setlipsum{auto-lang=false}
+\VIVIDnewtheorem{decision}{Decision}{defstyle}{dc}
+\newcommand{\checkref}[2]{%
+  \edef\actual{\getrefnumber{#1}}%
+  \def\expected{#2}%
+  \ifx\actual\expected\else
+    \PackageError{vividbook-test}{Expected #1 to be #2, got \actual}{}%
+  \fi}
+\begin{document}
+\pagenumbering{Alph}
+% In particular, do not put text or a heading before this breakable box.
+\begin{example}An unlabelled first box.\end{example}
+\begin{example}Another unlabelled box.\end{example}
+\frontmatter
+\chapterimage{q2.pdf}
+\tableofcontents
+\mainmatter
+\partimages{cov18.pdf}
+\part{Part one}
+\chapter{Overview}
+\section{Basics}
+\begin{introduction}\item One\item Two\end{introduction}
+\begin{introductions}[Roadmap]\item A\item B\end{introductions}
+\begin{theorem}[Title]\label{thm:first}First.\end{theorem}
+\begin{theorem*}[Unnumbered]Unnumbered.\end{theorem*}
+\begin{theorem}{Title}{second}Second.\end{theorem}
+\begin{decision}{Title}{sample}A custom theorem.\end{decision}
+\begin{example}[Example][ex:key]\label{ex:body}Sample.\end{example}
+\begin{property}[Name]\label{prop:item}Property.\end{property}
+\begin{assumption}[A]\label{ass:a}First.\end{assumption}
+\begin{assumption}[B]\label{ass:b}Second.\end{assumption}
+\begin{conclusion}[C]Conclusion.\end{conclusion}
+\begin{solution}Answer text.\end{solution}
+\begin{proof}Proof text.\end{proof}
+\begin{simplesquarebox}[Note]{Test}\emb{Test} $\mathscr{A}\quad\halflife \up\down$\end{simplesquarebox}
+\chapterimage{}
+\partsimage{}
+\part{Part two}
+\chapter{Without artwork}
+\section{Long exercise}
+\begin{reidai}\lipsum[1-12]\tcblower Solution text.\end{reidai}
+\ifnum\value{reidaibangou}=1\else
+  \PackageError{vividbook-test}{A page break advanced the exercise counter}{}%
+\fi
+\appendix
+\chapter{Appendix material}
+\section{Cross-references}
+\ref{thm:first}, \ref{thm:second}, \ref{dc:sample}, \ref{ex:key},
+\ref{ex:body}, \ref{prop:item}, \ref{ass:a}, \ref{ass:b}. \cite{en1}
+\IfRefUndefinedExpandable{thm:first}{}{%
+  \checkref{thm:first}{1.1.1}
+  \checkref{thm:second}{1.1.2}
+  \checkref{dc:sample}{1.1.1}
+  \checkref{ex:key}{1.1}
+  \checkref{ex:body}{1.1}
+  \checkref{prop:item}{1}
+  \checkref{ass:a}{1}
+  \checkref{ass:b}{2}
+  \typeout{VIVID-CHECK-PASSED}
+}
+\printbibliography
+\end{document}
