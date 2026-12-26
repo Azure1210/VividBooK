@@ -1,6 +1,6 @@
 % Use a small page and two parts to expose pagination and TOC boundary errors.
 \documentclass[
-  language=en, paper=a5, twoside, mode=draft, theme=jade,
+  language=en, paper=a5, twoside, mode=draft, theme=classic,
   font=modern, theorems=section, boxes, code, units
 ]{vividbook}
 \VividSetup{
@@ -14,17 +14,17 @@
   分页不会改变编号。\par}
 \begin{document}
 \pagenumbering{Alph}
-\begin{VividBox}The first paragraph starts inside a box. 中文起首测试。\end{VividBox}
+\begin{infobox}The first paragraph starts inside a box. 中文起首测试。\end{infobox}
 \begin{example}An example before the front matter.\end{example}
 \frontmatter
 \tableofcontents
 \mainmatter
-\part{First part}\label{part:first}
+\part[First part]{First part\label{part:first}}
 \chapter{Principles}\label{ch:first}
 \section{Start}
-\begin{theorem}[A long statement]\label{thm:first}
+\begin{theorem}[title={A long statement}]\label{thm:first}
   \ExplSyntaxOn
-  \prg_replicate:nn { 22 } { \sampleparagraph }
+  \prg_replicate:nn { 32 } { \sampleparagraph }
   \ExplSyntaxOff
   End of the statement.\label{thm:end}
 \end{theorem}
@@ -33,16 +33,16 @@
 \section{Practice}
 \begin{theorem}\label{thm:reset}A fresh section.\end{theorem}
 \begin{exercise}\label{ex:one}Give the unit of acceleration.\end{exercise}
-{\VividSetup{theme=ink,answers=false,layout={line-spacing=1.5}}
+{\VividSetup{theme=monochrome,answers=false,layout={line-spacing=1.5}}
  \begin{solution}HIDDENANSWER\end{solution}
- \ifdim\baselineskip<19pt\errmessage{Local line spacing did not apply}\fi}
-\ifdim\baselineskip>19pt\errmessage{Local line spacing leaked}\fi
+ \ifdim\baselineskip<17pt\errmessage{Local line spacing did not apply}\fi}
+\ifdim\baselineskip>17pt\errmessage{Local line spacing leaked}\fi
 \begin{solution}VISIBLEANSWER \unit{\metre\per\second\squared}.\end{solution}
-\begin{VividBox}[warning]Only the answer should be hidden.\end{VividBox}
-\begin{VividCode}[highlightlines={2}]
+\begin{warningbox}Only the answer should be hidden.\end{warningbox}
+\begin{codeblock}[highlight-lines={2}]
 # 中文注释
 print("Visible")
-\end{VividCode}
+\end{codeblock}
 \part{Second part}
 \chapter{Without sections}
 \autoref{part:first}, \autoref{ch:first}, \autoref{thm:first}, \autoref{thm:next},

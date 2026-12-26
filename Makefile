@@ -1,31 +1,43 @@
 LATEXMK ?= latexmk
-PYTHON ?= python3
 FLAGS := -no-shell-escape -interaction=nonstopmode -file-line-error -halt-on-error
 xe := xelatex
 lua := lualatex
+BOOKS := VividBook VividBook-en
+EXAMPLES := minimal-zh minimal-en
+TESTS := core regression custom teaching layout source covers illustrated
 
-.PHONY: all xe lua preview examples examples-xe examples-lua test-xe test-lua check clean
+.PHONY: all xe lua examples test-xe test-lua check preview publish clean
 all: xe
 
-# All jobs start in the project root. Never overwrite the reference PDF.
-xe lua:
-	$(LATEXMK) $(FLAGS) -$($@) -outdir=build/$@ VividBook.tex
+define engine
+$(1): $$(addprefix build/$(1)/,$$(addsuffix .pdf,$$(BOOKS)))
+examples: $$(addprefix build/$(1)/,$$(addsuffix .pdf,$$(EXAMPLES)))
+test-$(1): $$(addprefix build/$(1)/,$$(addsuffix .pdf,$$(TESTS)))
+build/$(1)/%.pdf: %.tex FORCE
+	$$(LATEXMK) $$(FLAGS) -$$($(1)) -outdir=build/$(1) $$<
+endef
+vpath %.tex . examples tests
+$(foreach e,xe lua,$(eval $(call engine,$(e))))
+.PHONY: FORCE
+FORCE:
 
 preview:
 	$(LATEXMK) $(FLAGS) -xelatex -outdir=build/preview \
 	  -usepretex='\PassOptionsToClass{mode=draft}{vividbook}' VividBook.tex
 
-examples: examples-xe examples-lua
-examples-xe examples-lua test-xe test-lua: ENGINE = $(lastword $(subst -, ,$@))
-examples-xe examples-lua: SOURCES := examples/minimal-zh.tex examples/minimal-en.tex
-test-xe test-lua: SOURCES := tests/core.tex tests/regression.tex tests/custom.tex
-examples-xe examples-lua test-xe test-lua:
-	@set -e; for source in $(SOURCES); do \
-	  $(LATEXMK) $(FLAGS) -$($(ENGINE)) -outdir=build/$(ENGINE) "$$source"; \
-	done
+publish: xe
+	mkdir -p output/pdf
+	cp build/xe/VividBook.pdf output/pdf/VividBook-zh.pdf
+	cp build/xe/VividBook-en.pdf output/pdf/VividBook-en.pdf
 
 check: xe lua examples test-xe test-lua
-	$(PYTHON) tests/check.py
+	python3 tests/check.py
 
 clean:
-	rm -rf build/xe build/lua build/preview build/invalid
+	@for dir in build/xe build/lua build/preview build/invalid build/comparison; do \
+	  if test -d "$$dir"; then rm -r -- "$$dir"; fi; \
+	done
+
+.PHONY: compare
+compare: publish build/xe/regression.pdf build/xe/teaching.pdf build/xe/source.pdf
+	bash tests/compare.sh

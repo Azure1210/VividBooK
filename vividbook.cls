@@ -11,6 +11,8 @@
 % Resolve load-time choices before ctexbook or any font package is loaded.
 \bool_new:N \l__vivid_zh_bool
 \bool_new:N \l__vivid_twoside_bool
+\bool_new:N \l__vivid_recto_bool
+\bool_new:N \l__vivid_shared_bool
 \bool_new:N \l__vivid_draft_bool
 \str_new:N \l__vivid_paper_str
 \str_new:N \l__vivid_font_str
@@ -30,10 +32,14 @@
     language / zh .code:n = \bool_set_true:N  \l__vivid_zh_bool ,
     language / en .code:n = \bool_set_false:N \l__vivid_zh_bool ,
     language .initial:n = zh , language .usage = load ,
-    paper .choices:nn = { a4, a5, b5 }
+    paper .choices:nn = { a4, a5, b5, tablet }
       { \str_set_eq:NN \l__vivid_paper_str \l_keys_choice_str } ,
     paper .initial:n = a4 , paper .usage = load ,
     twoside .bool_set:N = \l__vivid_twoside_bool , twoside .usage = load ,
+    openright .bool_set:N = \l__vivid_recto_bool , openright .usage = load ,
+    counters .choice: , counters .usage = load ,
+    counters / shared .code:n = \bool_set_true:N \l__vivid_shared_bool ,
+    counters / independent .code:n = \bool_set_false:N \l__vivid_shared_bool ,
     mode .choice: ,
     mode / draft .code:n = \bool_set_true:N  \l__vivid_draft_bool ,
     mode / final .code:n = \bool_set_false:N \l__vivid_draft_bool ,
@@ -54,18 +60,20 @@
       { \str_set_eq:NN \l__vivid_theorems_str \l_keys_choice_str } ,
     theorems .initial:n = chapter , theorems .usage = load ,
     units .bool_set:N = \l__vivid_units_bool , units .usage = load ,
-    boxes .bool_set:N = \l__vivid_boxes_bool , boxes .usage = load ,
+    boxes .bool_set:N = \l__vivid_boxes_bool , boxes .usage = load , boxes .initial:n = true ,
     code .bool_set:N = \l__vivid_code_bool , code .usage = load ,
     answers .bool_set:N = \l__vivid_answers_bool , answers .initial:n = true ,
-    theme .choices:nn = { azure, jade, ink }
+    theme .choices:nn = { classic, azure, emerald, violet, amber, monochrome, minimal }
       { \str_set_eq:NN \l__vivid_theme_str \l_keys_choice_str } ,
-    theme .initial:n = azure
+    theme .initial:n = classic
   }
 \msg_new:nnn { vividbook } { unknown-key }
   { Unknown~VividBook~key~'#1'.~See~the~7.0~key~table~in~README.md. }
 \DeclareUnknownKeyHandler [ vividbook ]
   { \msg_error:nnn { vividbook } { unknown-key } {#1} }
 \ProcessKeyOptions [ vividbook ]
+\bool_new:N \l__vivid_classic_bool
+\str_if_eq:VnT \l__vivid_theme_str {classic} {\bool_set_true:N \l__vivid_classic_bool}
 
 % Only native graphics formats are used. Skip the driver's EPS converter
 % when the build has explicitly disabled shell execution.
@@ -74,8 +82,8 @@
 \PassOptionsToPackage { no-math } { fontspec }
 \exp_args:Ne \PassOptionsToClass
   {
-    UTF8, openany, 11pt, zihao=false,
-    \l__vivid_paper_str paper,
+    UTF8, \bool_if:NTF \l__vivid_recto_bool {openright}{openany}, \bool_if:NTF \l__vivid_classic_bool {10pt}{11pt}, zihao=false,
+    \str_if_eq:VnTF \l__vivid_paper_str {tablet}{a5paper}{\l__vivid_paper_str paper},
     \bool_if:NTF \l__vivid_twoside_bool { twoside } { oneside },
     \bool_if:NTF \l__vivid_zh_bool { scheme=chinese } { scheme=plain,linespread=1.15 },
     fontset=none
@@ -84,12 +92,14 @@
 
 % Load amsthm (when requested) between amsmath and unicode-math.
 \RequirePackage{vividbook-language}
+\RequirePackage{vividbook-design}
 \RequirePackage{amsmath}
 \str_if_eq:VnF \l__vivid_theorems_str { none }
   { \RequirePackage{vividbook-theorems} }
 \RequirePackage{vividbook-fonts}
 \RequirePackage{vividbook-layout}
-\bool_if:NT \l__vivid_boxes_bool { \RequirePackage{vividbook-boxes} }
+\bool_lazy_or:nnT {\l__vivid_boxes_bool}{\l__vivid_code_bool}
+  { \RequirePackage{vividbook-boxes} }
 \bool_if:NT \l__vivid_code_bool  { \RequirePackage{vividbook-code} }
 \str_if_eq:VnF \l__vivid_bib_str { none }
   { \RequirePackage{vividbook-bib} }
@@ -98,7 +108,7 @@
 \RequirePackage{bookmark}
 \hypersetup
   {
-    linkcolor=VividAccent, citecolor=VividSecondary, urlcolor=VividAccent,
+    linkcolor=VividLink, citecolor=VividLink, urlcolor=VividPrimary,
     bookmarksnumbered=true, bookmarksopen=true,
     pdflang=\bool_if:NTF \l__vivid_zh_bool { zh-CN } { en }
   }

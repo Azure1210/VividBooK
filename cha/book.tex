@@ -1,0 +1,60 @@
+\usepackage{booktabs,tabularx}
+\VividSetup{
+  cover={image=figure/cover4.pdf,logo=figure/logo-blue.pdf,
+    subtitle={Bringing Color to Knowledge},email=sx12101184@qq.com},
+  part={image=figure/cov18.pdf,mini-toc=true}
+}
+\author{雨霓同学 \& Azure1210}
+\date{2026}
+\addbibresource{reference.bib}
+\setcounter{tocdepth}{1}
+
+% Two editions share the diagrams, code, equations and exercise numbering.
+\newcommand{\cmd}[1]{\texttt{\textbackslash#1}}
+\newcommand{\key}[1]{\texttt{#1}}
+\newcommand{\guidechapter}[2]{\chapter{\GuideText{#1}{#2}}}
+\newcommand{\guidesection}[2]{\section{\GuideText{#1}{#2}}}
+\newcommand{\subhead}[2]{\subsection*{\GuideText{#1}{#2}}}
+\newcommand{\plate}[1]{\VividSetup{chapter={image=figure/#1.pdf}}}
+\newcommand{\noPlate}{\VividSetup{chapter={image={},page=1}}}
+\newenvironment{guidetable}[1]{%
+  \par\medskip\begingroup\small\sffamily
+  \renewcommand{\arraystretch}{1.32}%
+  \noindent\tabularx{\linewidth}{#1}}{\endtabularx\endgroup\par\medskip}
+\newcommand{\guidepair}[2]{\textcolor{VividPrimary}{\textbf{#1}} & #2\\}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+
+\begin{document}
+\maketitle
+\frontmatter
+\input{cha/xuzhang}
+\input{cha/credits}
+\plate{q2}
+\tableofcontents\thispagestyle{empty}
+\mainmatter
+\part[\GuideText{模板介绍}{Introducing VividBook}]{\GuideText{模板介绍}{Introducing VividBook}\label{part:book}}
+\plate{1210}
+\input{cha/start}
+\VividSetup{chapter={mini-toc=true}}
+\plate{q2}
+\input{cha/design}
+\plate{sd6}
+\input{cha/navigation}
+\noPlate
+\part[\GuideText{从几何到程序}{From geometry to code}]{\GuideText{从几何到程序}{From geometry to code}\label{part:science}}
+\plate{1210}
+\input{cha/cha}
+\noPlate
+\input{cha/teaching}
+\plate{sd6}
+\input{cha/code}
+\noPlate
+\input{cha/research}
+\appendix
+\plate{sd6}
+\VividSetup{chapter={mini-toc=false}}
+\input{cha/change}
+\backmatter
+\plate{q2}
+\printbibliography[heading=vivid]
+\end{document}

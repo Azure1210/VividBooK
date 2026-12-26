@@ -1,0 +1,227 @@
+%% VividBook — LPPL 1.3c or later
+\ProvidesExplPackage{vividbook-classic}{2026-12-26}{7.0}{Illustrated VividBook page style}
+% Use the original open font by file name. Only the named ornaments use it.
+\sys_if_engine_luatex:TF
+  {\newfontfamily\__vivid_symbols{FontAwesome.otf}[Renderer=HarfBuzz]}
+  {\newfontfamily\__vivid_symbols{FontAwesome.otf}}
+\prop_const_from_keyval:Nn \c__vivid_symbols_prop
+  {knot=F260,link=F0C1,unlink=F127,heart=F004,chapter=F285,code=F121,close=F00D}
+\cs_new_protected:Npn \vivid_symbol:n #1
+  { {\mdseries\upshape\__vivid_symbols\symbol{\exp_args:Ne \int_from_hex:n{\prop_item:Nn\c__vivid_symbols_prop{#1}}}} }
+\RequirePackage{pgfornament}
+
+% Running heads and footers follow the current type area, including binding.
+\cs_new_protected:Npn \__vivid_classic_mark:n #1
+  {
+    \vivid_type:n{running}\color{VividSky}
+    \truncate{.46\headwidth}{\nouppercase{#1}}
+  }
+\cs_new_protected:Npn \__vivid_plane:
+  {
+    \tikz[baseline=-.08em,x=1em,y=1em,line~width=.06em,line~join=round]
+      { \draw (0,.43)--(.93,.96)--(.72,.05)--(.43,.25)--(.26,.04)--(.26,.34)--cycle;
+        \draw (.26,.34)--(.93,.96)--(.43,.25); }
+  }
+\cs_new_protected:Npn \__vivid_classic_bookmark:
+  { \__vivid_classic_mark:n{\__vivid_plane:\enspace\leftmark} }
+\cs_new_protected:Npn \__vivid_classic_feet:
+  {
+    \fancyfoot[C]{
+      \vivid_type:n{running}\color{VividSky}\vivid_symbol:n{knot}\enspace
+      \bool_if:NTF \l__vivid_zh_bool
+        { \vivid_text:n{ordinal}\nobreakspace\textcolor{VividText}{\thepage}\nobreakspace\vivid_text:n{page} }
+        { \vivid_text:n{page}\nobreakspace\textcolor{VividText}{\thepage} }
+      \enspace\vivid_symbol:n{knot}
+    }
+    \fancyfoot[L]{\small\color{VividHeart}\vivid_symbol:n{link}}
+    \fancyfoot[R]{\small\color{VividSky}\vivid_symbol:n{unlink}}
+  }
+\fancyhf{}
+\bool_if:NTF \l__vivid_twoside_bool
+  {
+    \fancyhead[LE,RO]{\__vivid_classic_bookmark:}
+    \fancyhead[RE,LO]{\__vivid_classic_mark:n{\rightmark}}
+  }
+  {
+    \fancyhead[L]{\__vivid_classic_bookmark:}
+    \fancyhead[R]{\__vivid_classic_mark:n{\rightmark}}
+  }
+\__vivid_classic_feet:
+\renewcommand\headrule{{\color{VividGold}\hrule height \headrulewidth width \headwidth}}
+\fancypagestyle{plain}{\fancyhf{}\renewcommand\headrule{}\__vivid_classic_feet:}
+\renewcommand\labelitemi{\textcolor{VividSky}{\textbullet}}
+\renewcommand\labelenumi{\textcolor{VividSky}{\theenumi.}}
+
+% Build the entire banner once, including its title. A later change to
+% chapter/image before shipout cannot change the plate on the outgoing page.
+\box_new:N \g__vivid_banner_box
+\dim_new:N \l__vivid_banner_dim
+\cs_new_protected:Npn \__vivid_banner:n #1
+  {
+    \dim_set:Nn \l__vivid_banner_dim
+      { \dim_max:nn{\vivid_art_height:n{chapter}}{.18\paperheight} }
+    \hbox_gset:Nn \g__vivid_banner_box
+      {
+        \begin{tikzpicture}
+          \path[use~as~bounding~box] (0,0) rectangle (\paperwidth,\l__vivid_banner_dim);
+          \clip (0,0) rectangle (\paperwidth,\l__vivid_banner_dim);
+          \node[anchor=south~west,inner~sep=0pt] at (0,0)
+            {\vivid_crop:nnn{chapter}{\paperwidth}{\l__vivid_banner_dim}};
+          \node[anchor=south~west,outer~sep=0pt,align=left,
+            draw=VividBorder,rounded~corners=\vivid_dim:n{title-arc},
+            fill=VividBackground,fill~opacity=.58,text~opacity=1,
+            line~width=\vivid_dim:n{title-rule},inner~xsep=\vivid_dim:n{title-arc},inner~ysep=.48\vivid_dim:n{title-arc},
+            text~width=\paperwidth] at
+              (\vivid_dim:n{title-inset},.023\paperheight)
+            {\adjustbox{max~totalheight=\dimexpr\l__vivid_banner_dim-.05\paperheight-\vivid_dim:n{title-arc}\relax}
+              {\parbox{\dimexpr.96\paperwidth-\vivid_dim:n{title-inset}-\vivid_dim:n{title-arc}\relax}
+                {\raggedright\color{VividText}\vivid_type:n{chapter}
+                 \CTEXifname{}{\sffamily}\strut #1\strut\par}}};
+        \end{tikzpicture}
+      }
+    \AddToHookNext{shipout/background}
+      { \put(0,-\ht\g__vivid_banner_box){\box_use_drop:N\g__vivid_banner_box} }
+    \par\nobreak
+    \vskip\dim_eval:n{\l__vivid_banner_dim-1in-\voffset-\topmargin-\headheight-\headsep-\topskip}
+  }
+\cs_new_protected:Npn \__vivid_classic_chapter:n #1
+  {
+    \bool_if:NF \l__vivid_modern_bool {\tl_clear:N \l__vivid_chapter_image_tl}
+    \vivid_picture:nTF{chapter}
+      {\__vivid_banner:n{#1}}
+      {\centering\vivid_type:n{chapter}\CTEXifname{\color{VividSky}}{}#1\par}
+    \__vivid_chapter_end:
+  }
+\NewDocumentCommand \VividDivider {}
+  {
+    \par\smallskip\noindent
+    \makebox[\linewidth][c]{\pgfornament[width=.36\linewidth,color=VividSky]{88}}
+    \par\smallskip
+  }
+\NewDocumentCommand \VividEpigraph {m m}
+  {
+    \par{\centering\fontsize{9.5}{12}\selectfont\textcolor{VividHeart}{\vivid_symbol:n{heart}}\thinspace
+      #1\nobreak\thinspace\textcolor{VividHeart}{\vivid_symbol:n{heart}}\par}
+    \tl_if_blank:nF{#2}{{\raggedleft\smallskip\textemdash\textemdash\enspace #2\par}}
+    \VividDivider
+  }
+\cs_new_protected:Npn \__vivid_part_art:
+  {
+    \vivid_picture:nT{part}
+      {
+        \hbox_gset:Nn \g__vivid_banner_box
+          {\vivid_crop:nnn{part}{\paperwidth}{\paperheight}}
+        \AddToHookNext{shipout/background}
+          { \put(0,-\paperheight){\box_use_drop:N\g__vivid_banner_box} }
+      }
+    \centering\vivid_type:n{part}\sffamily\mdseries\color{VividSky}
+  }
+\box_new:N \l__vivid_part_heading_box
+\cs_new_protected:Npn \__vivid_part_heading:n #1
+  {
+    \hbox_set:Nn \l__vivid_part_heading_box {#1}
+    \pgfornament[width=.135\linewidth]{72}\enspace
+    \dim_compare:nNnTF {\box_wd:N\l__vivid_part_heading_box} > {.61\linewidth}
+      {\parbox[c]{.61\linewidth}{\centering\hbox_unpack_drop:N\l__vivid_part_heading_box\par}}
+      {\adjustbox{valign=c}{\box_use_drop:N\l__vivid_part_heading_box}}
+    \enspace\pgfornament[width=.135\linewidth]{73}
+    \par\nobreak\pgfornament[width=.47\linewidth]{85}
+  }
+
+% The original colour bar is a single linked entry. Let etoc determine the
+% division boundaries and let CTeX write the numbers and bookmarks.
+\cs_new_protected:Npn \__vivid_part_row:
+  {
+    \par\addvspace{\vivid_dim:n{box-gap}}\noindent
+    \group_begin:
+      \fboxsep=0pt \normalfont\large\bfseries
+      \hypersetup{linkcolor=VividGold}
+      \colorbox{VividBorder!40}{\parbox[c][1.65em][c]{2.6em}{\centering\etocnumber}}
+      \hfill\hypersetup{linkcolor=VividSky}
+      \colorbox{VividBorder!40}{
+        \parbox[c]{\dimexpr\linewidth-3.2em\relax}{
+          \centering\vskip.15em\strut
+          \color{VividSky}
+          \etocifnumbered{
+            \bool_if:NTF\l__vivid_zh_bool
+              {\vivid_text:n{ordinal}\,\etocnumber\,\vivid_text:n{part}}
+              {\vivid_text:n{part}\nobreakspace\etocnumber}
+            \enspace *\enspace
+          }{}
+          \etocname\par\vskip.15em
+        }
+      }
+    \group_end:\par\nobreak\smallskip
+  }
+\cs_new_protected:Npn \__vivid_classic_row:nnnn #1#2#3#4
+  {
+    \par\group_begin:
+      \vivid_type:n{contents}#1\color{VividText}\hypersetup{linkcolor=VividText}
+      \leftskip=\dim_eval:n{#2+#3}
+      \rightskip=3em plus 1fil \parfillskip=-3em
+      \noindent\hspace*{-#3}\makebox[#3][l]{\etocifnumbered{\etocnumber}{}}
+      \hypersetup{linkcolor=#4}\etocname\nobreak
+      \leaders\hbox_to_wd:nn{.62em}{\hss\mdseries.\hss}\hfill
+      \nobreak\makebox[3em][r]{\small\etocpage}\par
+    \group_end:
+  }
+\cs_new:Npn \__vivid_numwidth: {\bool_if:NTF\l__vivid_zh_bool{4.3em}{6.6em}}
+\etocsetstyle{part}{}{}{\__vivid_part_row:}{}
+\etocsetstyle{chapter}{}{}{
+  \__vivid_classic_row:nnnn{\bfseries}{0pt}{\__vivid_numwidth:}{VividText}}{}
+\etocsetstyle{section}{\nobreak}{}{
+  \__vivid_classic_row:nnnn{}{1.8em}{3em}{VividText}}{}
+\etocsetstyle{subsection}{}{}{
+  \__vivid_classic_row:nnnn{}{4.8em}{4em}{VividText}}{}
+\etocsetstyle{subsubsection}{}{}{
+  \__vivid_classic_row:nnnn{}{7.8em}{5em}{VividText}}{}
+\cs_new_protected:Npn \__vivid_classic_part_toc:
+  {
+    \group_begin:
+      \normalfont\normalsize\color{VividText}\parindent=0pt
+      \etocchecksemptiness
+      \etocsetnexttocdepth{section}
+      \etocsettocstyle{
+        \par\vskip.055\paperheight
+        \bool_set_true:N \l__vivid_break_bool
+        \colorlet{VividBoxColor}{VividSky}
+        \begin{tcolorbox}[vivid/base,sharp~corners,before~title=,after~title=,
+          opacityback=.46,borderline~horizontal={1pt}{0pt}{VividSky!70},
+          title={\bool_if:NTF \l__vivid_zh_bool
+            {\vivid_text:n{ordinal}\,\arabic{part}\,\vivid_text:n{part}\vivid_text:n{contents}}
+            {\CTEXthepart\enspace\vivid_text:n{contents}}},
+          coltitle=VividBackground,fonttitle=\large\bfseries,
+          attach~boxed~title~to~top~center={yshift=-.45\baselineskip},
+          boxed~title~style={colback=VividSky,boxrule=0pt,boxsep=3pt,arc=2pt},
+          top=12pt]
+      }{\end{tcolorbox}}
+      \etocsetstyle{chapter}{}{}{
+        \__vivid_classic_row:nnnn{\bfseries}{0pt}{\__vivid_numwidth:}{VividLink}}{}
+      \etocsetstyle{section}{}{}{
+        \__vivid_classic_row:nnnn{}{1.8em}{3em}{VividLink}}{}
+      \LinkTargetOff\localtableofcontents
+    \group_end:
+  }
+\ctexset{
+  part={
+    beforeskip=0pt~plus~1.36fil,
+    format=\__vivid_part_art:,nameformat={},titleformat=\__vivid_part_heading:n,
+    aftername={\par\nobreak\smallskip},
+    tocline={\CTEXifname{\protect\numberline{\bool_if:NTF\l__vivid_zh_bool{\arabic{part}}{\thepart}}}{}#2},
+    aftertitle={\par\CTEXifname{\bool_if:NT\l__vivid_part_toc_bool
+      {\IfPackageLoadedTF{vividbook-boxes}
+        {\__vivid_classic_part_toc:}{\__vivid_local_toc:nn{part}{chapter}}}}{}}
+  },
+  chapter={
+    format=\__vivid_classic_chapter:n,nameformat={},
+    aftername={\enspace\textcolor{VividSky}{\vivid_symbol:n{chapter}}\enspace},aftertitle={}
+  },
+  section={
+    format={\vivid_type:n{section}\color{VividSky}\raggedright},
+    nameformat={\vivid_symbol:n{knot}\enspace}
+  },
+  subsection/format={\vivid_type:n{subsection}\color{VividSky}\raggedright},
+  subsubsection/format={\vivid_type:n{subsection}\color{VividSky}\raggedright}
+}
+\bool_if:NT\l__vivid_zh_bool{\ctexset{chapter/number=\arabic{chapter}}}
+\endinput

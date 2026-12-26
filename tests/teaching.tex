@@ -1,0 +1,41 @@
+\documentclass[paper=a5,counters=shared,theme=classic]{vividbook}
+\newcommand{\rowtext}{长度不随转角改变，坐标通常会随角度改变。\par}
+\begin{document}
+\chapter{共享编号}\label{ch:one}
+\begin{theorem}[label=thm:begin,title={带有长标题的定理可以在正文宽度内自然地断行并保留完整的交叉引用信息}]
+  第一段。\footnote{盒内脚注。}
+  \begin{enumerate}
+    \item 列表首项。
+    \item 公式 $1+2=3$。
+  \end{enumerate}
+  \begin{infobox}[title=嵌套,style=outline]
+    使用内部盒子。\[1^2+2^2=5.\]
+  \end{infobox}
+  \ExplSyntaxOn\prg_replicate:nn{20}{\rowtext}\ExplSyntaxOff
+  第二页的尾部。\label{thm:finish}
+\end{theorem}
+\begin{lemma}[label=lem:new,title={辅助结论}]\autoref{thm:begin}。 \end{lemma}
+\begin{corollary*}无编号推论。\end{corollary*}
+\begin{exercise}[numbered=false]免编号练习。\end{exercise}
+{\VividSetup{answers=false}\begin{solution}[numbered=true]
+  \errmessage{Hidden solution executed}
+\end{solution}}
+\begin{definition}[style=ruled,label=def:new]\autoref{lem:new}。\end{definition}
+\begin{proof}[numbered=true,label=proof:new]\autoref{def:new}。\end{proof}
+\chapter{各类陈述}
+\begin{proposition}[label=prop:new]\autoref{proof:new}。\end{proposition}
+\begin{corollary}\autoref{prop:new}。\end{corollary}
+\begin{axiom}公理正文。\end{axiom}
+\begin{postulate}公设正文。\end{postulate}
+\begin{assumption}假设正文。\end{assumption}
+\begin{property}性质正文。\end{property}
+\begin{example}例题正文。\end{example}
+\begin{exercise}练习正文。\end{exercise}
+\begin{problem}问题正文。\end{problem}
+\begin{solution}解答正文。\end{solution}
+\begin{remark}附注正文。\end{remark}
+\begin{note}笔记正文。\end{note}
+\begin{introduction}导读正文。\end{introduction}
+\begin{conclusion}结论正文。\end{conclusion}
+\begin{summary}小结正文。见\autoref{ch:one}。\end{summary}
+\end{document}

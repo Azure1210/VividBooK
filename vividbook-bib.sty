@@ -7,7 +7,7 @@
     { authoryear } { \PassOptionsToPackage{style=authoryear}{biblatex} }
     { gb7714 }     { \PassOptionsToPackage{style=gb7714-2015}{biblatex} }
   }
-\RequirePackage[backend=biber]{biblatex}
+\RequirePackage[backend=biber,doi=true,url=true]{biblatex}
 % Use upright capitals for identifiers (ISSN, DOI) in both scripts.
 \RenewDocumentCommand \mkbibacro { m } { \textup{\MakeUppercase{#1}} }
 \DefineBibliographyStrings{english}
@@ -15,4 +15,7 @@
     bibliography = {\vivid_text:n{bibliography}},
     references   = {\vivid_text:n{bibliography}}
   }
+\AtBeginDocument{\setlength{\bibitemsep}{\vivid_dim:n{section-after}}}
+\AtBeginBibliography{\small\raggedright}
+\defbibheading{vivid}[\vivid_text:n{bibliography}]{\VividUnnumberedChapter{#1}}
 \endinput

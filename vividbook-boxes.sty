@@ -1,49 +1,258 @@
 %% VividBook — LPPL 1.3c or later
-\ProvidesExplPackage{vividbook-boxes}{2026-12-26}{7.0}{Breakable callouts}
-\RequirePackage{framed}
+\ProvidesExplPackage{vividbook-boxes}{2026-12-26}{7.0}{Reusable breakable panels}
+\RequirePackage{tcolorbox}
+\tcbuselibrary{skins,breakable}
 
-% FrameCommand is run on each fragment. Counters and headings stay in the body.
-\NewDocumentEnvironment{VividFrame}{ m }
+% Start paragraphs directly in a vbox. xeCJK can then finish its paragraph
+% hooks before tcolorbox closes its capture group. Unpack the vertical list
+% so that the normal splitter still sees every line and penalty.
+\box_new:N \l__vivid_material_box
+\cs_new_protected:Npn \__vivid_material_start:
+  { \vbox_set:Nw \l__vivid_material_box }
+\cs_new_protected:Npn \__vivid_material_end:
+  { \par\vbox_set_end: \vbox_unpack_drop:N \l__vivid_material_box }
+\cs_new_protected:Npn \__vivid_frame_extras:
   {
-    \colorlet{VividFrameColor}{#1}
-    \setlength{\fboxsep}{8pt}
-    \cs_set_protected:Npn \FrameCommand
+    \bool_if:NT \l__vivid_break_bool { \tcbset{breakable} }
+    \dim_compare:nNnT {\vivid_dim:n{shadow}} > {0pt}
+      { \tcbset{shadow={0pt}{-\vivid_dim:n{shadow}}{0pt}{VividBorder}} }
+    \sys_if_engine_xetex:T
       {
-        {\color{VividFrameColor}\vrule width 2pt}
-        \colorbox{VividFrameColor!5!white}
+        \tcbset{
+          before~upper=\__vivid_material_start:,after~upper=\__vivid_material_end:,
+          before~lower=\__vivid_material_start:,after~lower=\__vivid_material_end:,
+          before~title=\__vivid_material_start:,after~title=\__vivid_material_end:
+        }
       }
-    \MakeFramed{ \dim_sub:Nn \hsize { \width } \FrameRestore }
   }
-  { \endMakeFramed }
+\tcbset{
+  vivid/base/.style={
+    enhanced,boxsep=0pt,boxrule=0pt,frame~hidden,arc=\vivid_dim:n{radius},
+    left=\vivid_dim:n{padding},right=\vivid_dim:n{padding},
+    top=.8\vivid_dim:n{padding},bottom=.8\vivid_dim:n{padding},
+    toptitle=.8\vivid_dim:n{padding},bottomtitle=0pt,
+    before~skip=\vivid_dim:n{box-gap},after~skip=\vivid_dim:n{box-gap},
+    coltext=VividText,colback=VividBackground,coltitle=VividBoxColor,
+    colbacktitle=VividBackground,fonttitle={\normalfont\vivid_type:n{box}},fontupper=\normalfont,
+    titlerule=0pt,lines~before~break=3,pad~at~break*=\vivid_dim:n{break-pad},
+    code={\__vivid_frame_extras:}
+  },
+  vivid/band/.style={
+    colback=VividBoxColor!5!VividBackground,colbacktitle=VividBoxColor!5!VividBackground,
+    sharp~corners=west,borderline~west={\vivid_dim:n{stripe}}{0pt}{VividBoxColor}
+  },
+  vivid/quiet/.style={colback=VividSurface,colbacktitle=VividSurface},
+  vivid/outline/.style={borderline={\vivid_dim:n{rule}}{0pt}{VividBoxColor!50!VividBackground}},
+  vivid/ruled/.style={
+    sharp~corners,borderline~horizontal={\vivid_dim:n{rule}}{0pt}{VividBoxColor!60!VividBackground}
+  },
+  vivid/ornamental/.style={
+    vivid/ruled,colback=VividSurface,colbacktitle=VividSurface,
+    borderline~horizontal={\vivid_dim:n{rule}}{\vivid_dim:n{stripe}}{VividBoxColor!40!VividBackground},
+    halign~title=center,top=\vivid_dim:n{padding},bottom=\vivid_dim:n{padding}
+  },
+  vivid/panel/.style={vivid/base,vivid/\l__vivid_box_style_str,code={\__vivid_watermark:}}
+}
 
-\keys_define:nn { vividbook / box }
+% Tabs are the heading of the statement itself. The repeated artwork only
+% draws the final suit or corner and never sees a counter or a label.
+\tl_new:N \l__vivid_suit_tl
+\cs_new_protected:Npn \__vivid_suit:
   {
-    type .choice:,
-    type / note     .code:n = \colorlet{VividBoxColor}{VividAccent},
-    type / warning  .code:n = \colorlet{VividBoxColor}{VividSecondary},
-    type / overview .code:n = \colorlet{VividBoxColor}{VividInk}
+    \bool_if:NT \l__vivid_box_icon_bool
+      { \node[anchor=south~east,inner~sep=3pt,text=VividBoxColor]
+          at (frame.south~east) {\scriptsize\ensuremath{\l__vivid_suit_tl}}; }
   }
-\NewDocumentEnvironment{VividBox}{ O{note} o }
+\cs_new_protected:Npn \__vivid_corner:
   {
-    \keys_set:nn { vividbook / box } { type = {#1} }
-    \begin{VividFrame}{VividBoxColor}
-      \noindent
-      { \color{VividBoxColor}\sffamily\bfseries
-        \IfValueTF{#2}{#2}{\vivid_text:n{#1}} \par }
-      \nobreak\smallskip\noindent\ignorespaces
+    \fill[VividBoxColor] (frame.south~east) rectangle
+      ([xshift=-.10\linewidth,yshift=\vivid_dim:n{corner-mark}]frame.south~east);
   }
-  { \end{VividFrame} }
-\IfPackageLoadedT{vividbook-theorems}
+\tcbset{
+  vivid/tab/.style={
+    colback=VividBoxColor!5!VividBackground,
+    borderline={\vivid_dim:n{rule}}{0pt}{VividBoxColor},
+    top=-\vivid_dim:n{tab-overlap},
+    enlarge~top~initially~by=\vivid_dim:n{tab-overlap},
+    pad~after~break=\vivid_dim:n{padding},
+    finish~unbroken~and~last=\__vivid_suit:
+  },
+  vivid/corner/.style={
+    sharp~corners,colback=VividSurface,top=0pt,
+    shadow={2pt}{-2pt}{0pt}{VividText!9!VividBackground},
+    finish~unbroken~and~last=\__vivid_corner:
+  },
+  vivid/practice/.style={
+    sharp~corners,colback=VividText!5!VividBackground,
+    borderline={\vivid_dim:n{rule}}{0pt}{VividBoxColor},
+    segmentation~style={draw=VividText,dashed,line~width=\vivid_dim:n{rule}}
+  },
+  vivid/marginal/.style={
+    sharp~corners,colback=VividSurface,
+    borderline~west={\vivid_dim:n{stripe}}{0pt}{VividBoxColor}
+  },
+  vivid/floral/.style={
+    sharp~corners,borderline={\vivid_dim:n{rule}}{0pt}{VividBoxColor,densely~dotted},
+    borderline~horizontal={\vivid_dim:n{rule}}{2pt}{VividBoxColor},
+    borderline~horizontal={\vivid_dim:n{rule}}{4pt}{VividBoxColor},
+    colback=VividBackground,colbacktitle=VividBackground,
+    lefttitle=4pt,toptitle=4pt,bottomtitle=1pt,
+    titlerule=1pt,colframe=VividBoxColor,
+    top=\vivid_dim:n{padding},bottom=\vivid_dim:n{padding}
+  }
+}
+% One reflected corner for each exposed end of the frame. The double
+% border itself is drawn by tcolorbox, including the vertical continuation.
+\cs_new_protected:Npn \__vivid_star_corner:nnn #1#2#3
   {
-    \cs_new_protected:Npn \__vivid_frame_statement:n #1
+    \begin{scope}[shift={(frame.#1)},xscale=#2,yscale=#3,
+      x=\vivid_dim:n{ornament},y=\vivid_dim:n{ornament},
+      draw=VividBoxColor,fill=VividBackground,line~join=round]
+      \fill (-.06,-.06) rectangle (1.12,1.12);
+      \draw[line~width=2.3\vivid_dim:n{rule}]
+        (0,1.14) -- (0,1) .. controls (.92,1) and (1,.92) .. (1,0) -- (1.14,0);
+      \draw[line~width=\vivid_dim:n{rule}]
+        (.24,1.14) -- (.24,.24) -- (1.14,.24);
+      \fill[VividBoxColor] (.32,.32) .. controls (.6,.54) and (.78,.56) .. (.94,.44)
+        .. controls (.79,.71) and (.79,.79) .. (.94,.94)
+        .. controls (.74,.8) and (.65,.8) .. (.44,.94)
+        .. controls (.56,.71) and (.56,.6) .. cycle;
+      \draw[line~width=\vivid_dim:n{rule},fill=VividBackground]
+        (1.38,.24) -- (1.51,.11) -- (1.64,.24) -- (1.51,.37) -- cycle;
+    \end{scope}
+  }
+\cs_new_protected:Npn \__vivid_star_end:nn #1#2
+  {
+    \__vivid_star_corner:nnn{#1~west}{1}{#2}
+    \__vivid_star_corner:nnn{#1~east}{-1}{#2}
+  }
+\tcbset{
+  vivid/stars/.style={
+    sharp~corners,top=\vivid_dim:n{ornament},bottom=\vivid_dim:n{ornament},
+    left=1.5\vivid_dim:n{ornament},right=1.5\vivid_dim:n{ornament},
+    toptitle=\vivid_dim:n{ornament},halign~title=center,
+    borderline={2.3\vivid_dim:n{rule}}{0pt}{VividBoxColor},
+    borderline={\vivid_dim:n{rule}}{.24\vivid_dim:n{ornament}}{VividBoxColor},
+    finish~unbroken={\__vivid_star_end:nn{north}{-1}\__vivid_star_end:nn{south}{1}},
+    finish~first={\__vivid_star_end:nn{north}{-1}},
+    finish~last={\__vivid_star_end:nn{south}{1}}
+  },
+  vivid/ribbon/.style={
+    borderline={\vivid_dim:n{rule}}{0pt}{VividBoxColor},
+    coltitle=VividBackground,colback=VividSurface,
+    before~title=,after~title=,
+    attach~boxed~title~to~top~left={xshift=-.5\vivid_dim:n{tab-inset},yshift=-.5\baselineskip},
+    boxed~title~style={sharp~corners,colback=VividBoxColor,boxrule=0pt,
+      boxsep=3pt,underlay={
+        \fill[VividBoxColor!70!VividText] (frame.south~west) -- ++(.5\vivid_dim:n{tab-inset},0pt)
+          -- ++(0pt,-.5\vivid_dim:n{tab-inset}) -- cycle;
+      }}
+  }
+}
+\cs_new_protected:Npn \__vivid_watermark:
+  {
+    \bool_if:NF\l__vivid_draft_bool
       {
-        \AddToHook{env/#1/before}{\begin{VividFrame}{VividAccent}}
-        \AddToHook{env/#1/after}{\end{VividFrame}}
+        \tl_if_blank:VF\l__vivid_watermark_tl
+          {
+            \file_if_exist:nTF{\l__vivid_watermark_tl}
+              {\tcbset{watermark~graphics=\l__vivid_watermark_tl,
+                watermark~zoom=.86,watermark~opacity=.18}}
+              {\msg_warning:nnV{vividbook}{missing-image}\l__vivid_watermark_tl}
+          }
       }
-    \clist_map_inline:Nn \c__vivid_statements_clist
+  }
+\cs_new_protected:Npn \__vivid_label_icon:n #1
+  {
+    \tikz[baseline=0pt,x=\vivid_dim:n{icon},y=\vivid_dim:n{icon},
+         line~width=\vivid_dim:n{rule}]
       {
-        \__vivid_frame_statement:n {#1}
-        \__vivid_frame_statement:n {#1*}
+        \str_case:nnF {#1}
+          {
+            {stars}{\node[VividPink,inner~sep=0pt] at (.35,.64){$\star$};
+              \node[VividSky,inner~sep=0pt] at (.96,.2){\scriptsize$\star$};}
+            {bars}{\fill[VividText] (0,.75)rectangle(1,.88) (0,.45)rectangle(.8,.58) (0,.15)rectangle(.55,.28);}
+          }
+          { \draw[VividAccent](0,.19)rectangle(.76,.95);
+            \draw[VividSecondary](.25,-.07)rectangle(1.01,.69); }
       }
+  }
+\box_new:N \l__vivid_tag_box
+\dim_new:N \l__vivid_tag_width_dim
+\cs_new_protected:Npn \vivid_tag:nn #1#2
+  {
+    \group_begin:
+      \fboxsep=2pt
+      \colorbox{VividBoxColor}{
+        \hspace*{.65\vivid_dim:n{tab-pad}}
+        \normalfont\vivid_type:n{box}\color{#1}
+        \hbox_set:Nn \l__vivid_tag_box {\strut #2\strut}
+        \dim_set:Nn \l__vivid_tag_width_dim {\linewidth-3\vivid_dim:n{tab-pad}}
+        \dim_compare:nNnTF {\box_wd:N\l__vivid_tag_box} > {\l__vivid_tag_width_dim}
+          { \parbox{\l__vivid_tag_width_dim}{\raggedright\hbox_unpack_drop:N\l__vivid_tag_box\par} }
+          { \box_use_drop:N\l__vivid_tag_box }
+        \hspace*{.65\vivid_dim:n{tab-pad}}
+      }
+    \group_end:
+  }
+\cs_new_protected:Npn \__vivid_callout_title:n #1
+  {
+    \str_case:VnF \l__vivid_box_style_str
+      {
+        {floral}{\vivid_tag:nn{VividBackground}{\l__vivid_box_title_tl}}
+        {ribbon}{\l__vivid_box_title_tl}
+        {tab}{\vivid_tag:nn{VividBackground}{\l__vivid_box_title_tl}}
+        {corner}{\vivid_tag:nn{VividBackground}{\l__vivid_box_title_tl}}
+      }
+      {\__vivid_icon:n{#1}\l__vivid_box_title_tl}
+  }
+\cs_new_protected:Npn \__vivid_icon:n #1
+  {
+    \bool_if:NT \l__vivid_box_icon_bool
+      {
+        \tikz[baseline=-.17em,x=\vivid_dim:n{icon},y=\vivid_dim:n{icon},
+              draw=VividBoxColor,fill=VividBoxColor,line~width=.09\vivid_dim:n{icon},
+              line~cap=round,line~join=round]
+          {
+            \str_case:nnF {#1}
+              {
+                {warning}{\draw (0,.96)--(-.5,.06)--(.5,.06)--cycle;
+                  \draw (0,.61)--(0,.41);\fill(0,.23)circle[radius=.05];}
+                {danger}{\draw (0,.5)circle[radius=.45];
+                  \draw (-.15,.35)--(.15,.65) (-.15,.65)--(.15,.35);}
+                {success}{\draw (0,.5)circle[radius=.45];
+                  \draw (-.21,.5)--(-.05,.34)--(.22,.66);}
+                {information}{\draw (0,.5)circle[radius=.45];
+                  \draw (0,.28)--(0,.51);\fill(0,.7)circle[radius=.06];}
+              }
+              {\fill (0,.1)--(.4,.5)--(0,.9)--(-.4,.5)--cycle;}
+          }
+        \enspace
+      }
+  }
+\cs_new_protected:Npn \__vivid_callout:nnnn #1#2#3#4
+  {
+    \NewDocumentEnvironment{#1}{O{}}
+      {
+        \vivid_frame_setup:nnn{\vivid_text:n{#2}}{#3}{#4}
+        \tl_set:Nn \l__vivid_suit_tl {\spadesuit}
+        \bool_if:NT \l__vivid_classic_bool
+          {\str_if_eq:nnT{#2}{decorative}{\keys_set:nn{vividbook/frame}{style=floral,color=VividPlum}}}
+        \keys_set:nn{vividbook/frame}{##1}
+        \tl_if_blank:VTF \l__vivid_box_title_tl
+          { \begin{tcolorbox}[vivid/panel] }
+          { \begin{tcolorbox}[vivid/panel,title={\__vivid_callout_title:n{#2}}] }
+      }
+      { \end{tcolorbox} }
+  }
+\bool_if:NT \l__vivid_boxes_bool
+  {
+    \NewDocumentCommand \VividLabel {O{squares}m}
+      {\__vivid_label_icon:n{#1}\enspace\textcolor{VividAccent}{\underline{\textcolor{VividText}{#2}}}}
+    \__vivid_callout:nnnn{infobox}{information}{band}{VividInformation}
+    \__vivid_callout:nnnn{successbox}{success}{band}{VividSuccess}
+    \__vivid_callout:nnnn{warningbox}{warning}{band}{VividWarning}
+    \__vivid_callout:nnnn{dangerbox}{danger}{band}{VividDanger}
+    \__vivid_callout:nnnn{decorativebox}{decorative}{ornamental}{VividSecondary}
   }
 \endinput

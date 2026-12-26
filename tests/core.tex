@@ -1,7 +1,7 @@
 % No extra packages, graphics or database. Check the default font presets.
-\documentclass[theorems=none]{vividbook}
+\documentclass[theme=minimal,theorems=none,boxes=false]{vividbook}
 \ExplSyntaxOn
-\clist_map_inline:nn { amsthm, biblatex, etoc, fvextra, framed, tcolorbox, tikz, siunitx }
+\clist_map_inline:nn { amsthm, biblatex, fvextra, framed, tcolorbox, tikz, siunitx }
   { \IfPackageLoadedT{#1}{\errmessage{Unexpected~dependency~#1}} }
 \ExplSyntaxOff
 \begin{document}

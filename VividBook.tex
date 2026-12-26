@@ -1,39 +1,9 @@
-% Run make xe or make lua to keep the original VividBook.pdf untouched.
-\documentclass[
-  language=zh, theme=azure, paper=a4, font=auto, math-font=termes,
-  bibliography=gb7714, theorems=section, boxes, units, code
-]{vividbook}
-\VividSetup{
-  layout={margin=22mm, line-spacing=1.3},
-  cover={
-    image=figure/cover4.pdf, logo=figure/logo-blue.pdf,
-    subtitle={Bringing Color to Knowledge},
-    imprint={中英文书籍排版指南}
-  },
-  part={image=figure/cov18.pdf, mini-toc=true},
-  chapter={style=modern, mini-toc=true}
-}
-\title{VividBook 7.0}
-\author{雨霓同学 \& Azure1210}
-\date{}
-\addbibresource{reference.bib}
-
-\begin{document}
-\maketitle
-\frontmatter
-\input{cha/xuzhang}
-\VividSetup{chapter={image=figure/q2.pdf},layout={line-spacing=1.08}}
-\tableofcontents
-\mainmatter
-\VividSetup{layout={line-spacing=1.3}}
-\part{从书稿到成书}
-\VividSetup{chapter={image=figure/1210.pdf}}
-\input{cha/cha}
-\VividSetup{chapter={image=figure/sd6.pdf}}
-\input{cha/code}
-\appendix
-\VividSetup{chapter={image={},style=plain}}
-\input{cha/change}
-\backmatter
-\printbibliography[heading=bibintoc]
-\end{document}
+% Keep the reference PDF in the project root. Build with make xe or make lua.
+\documentclass[language=zh,paper=a4,theme=classic,boxes,code,units,
+  theorems=chapter,counters=shared,bibliography=gb7714]{vividbook}
+\newcommand{\GuideText}[2]{#1}
+\newcommand{\GuideLanguage}{zh}
+\title{VividBook：生动的\texorpdfstring{\LaTeX{}}{LaTeX} 书籍模板}
+\VividSetup{cover={institution=鸢,edition=7.0,
+  motto={在没有结束前，总要做很多没有意义的事，这样才可以在未来某一天，用这些无意义的事去堵住那些讨厌的缺口}}}
+\input{cha/book}

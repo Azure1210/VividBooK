@@ -1,16 +1,43 @@
-\chapter{写在前面}
-一本教材里，读者常常要在定义、推导和习题之间来回翻阅。
-这本短册把它们放进同一个例子，演示如何从目录跳到一节，再从解答返回公式。
+\chapter*{\GuideText{模板概述}{About VividBook}}
+\thispagestyle{empty}
+\pdfbookmark[0]{\GuideText{模板概述}{About VividBook}}{vivid.about}
+\begin{decorativebox}[title={\GuideText{模板参考与使用说明}{Design sources and reading guide}}]
+\color{VividPlum}
+\GuideText{VividBook 把插画、彩色定理和可翻阅的分部目录放在同一套书籍模板中。
+这本手册从一个简单的几何问题出发。将点 $(3,4)$ 绕原点逆时针旋转直角，坐标变成了 $(-4,3)$，为什么距离仍然是 $5$？}
+{VividBook brings illustrations, colourful theorems and local contents into a single book.
+This guide follows a small experiment. Rotate the point $(3,4)$ a quarter turn counterclockwise.
+It lands at $(-4,3)$. Why is its distance from the origin still five?}
 
-\begin{center}
-  \includegraphics[width=.68\linewidth]{demopdf/out-00.pdf}
-\end{center}
+\begin{itemize}
+\item[] \VividLabel{ElegantBook}\quad
+  \GuideText{封面的书名、作者资料与标志分区，以及中英文定理的组织方式，借鉴了 Elegant\LaTeX{} 项目组的工作。}
+  {The cover, author details and bilingual theorem environments draw on the work of the Elegant\LaTeX{} team.}
+  \par\href{https://github.com/ElegantLaTeX/ElegantBook}{github.com/ElegantLaTeX/ElegantBook}
+\item[] \VividLabel{The Legrand Orange Book}\quad
+  \GuideText{Mathias Legrand 的图文布局启发了通栏章图、悬浮章名和目录分级。}
+  {Mathias Legrand's page design inspired the wide illustrations, floating chapter titles and contents hierarchy.}
+  \par\href{https://www.latextemplates.com/template/the-legrand-orange-book}{LaTeX Templates}
+\item[] \VividLabel{A-Level-Physics}\quad
+  \GuideText{课前导读、例题、练习与解答沿用了这份教材区分学习步骤的思路。}
+  {This textbook inspired the distinction between reading, worked examples, practice and solutions.}
+\item[] \VividLabel{Beautybook}\quad
+  \GuideText{分部封面上的小目录和多种数学彩框也受到了这套模板的启发。}
+  {This template inspired the part contents and the different ways of framing mathematical statements.}
+\end{itemize}
+\GuideText{感谢上述模板的作者和维护者。第七版将插图与章节命令分开设置，换图时不必重写目录和书签。}
+{Thanks to the authors and maintainers of these projects. In this edition illustration settings are independent of the commands that write the contents and bookmarks.}
+\end{decorativebox}
+\begin{flushright}Azurekite \& 雨霓同学 \& 1210\end{flushright}
 
-\section*{设计来源}
-VividBook 的封面与定理设计源自
-\href{https://github.com/ElegantLaTeX/ElegantBook}{ElegantBook}，
-章图和分部页参考了 Mathias Legrand 的
-\href{https://www.latextemplates.com/template/the-legrand-orange-book}{The Legrand Orange Book}。
-A-Level-Physics 的教学提示框和 Beautybook 的目录设计也为模板提供了灵感。
-
-\input{cha/zhixie}
+\begin{introduction}[title={\GuideText{三条阅读路线}{Three paths through the guide}}]
+\begin{itemize}
+\item \GuideText{第一次写书，从\autoref{ch:start}复制最小书稿。}
+  {For a first book, copy the short manuscript in \autoref{ch:start}.}
+\item \GuideText{备课时，先看\autoref{fig:rotation}，再读\autoref{thm:norm}及随后的练习。}
+  {For a lesson, start with \autoref{fig:rotation} and follow \autoref{thm:norm} to the exercise.}
+\item \GuideText{查找命令，直接翻到附录~\ref{ch:reference}。}
+  {For a specific command, turn to \autoref{ch:reference}.}
+\end{itemize}
+\end{introduction}
+\VividLists\thispagestyle{empty}

@@ -1,0 +1,95 @@
+\guidechapter{把推导写成课程}{Teaching with examples}\label{ch:teaching}
+\guidesection{例题、练习与解答}{Worked and independent practice}
+\begin{example}[title={\GuideText{匀速圆周运动}{Uniform circular motion}},label=ex:turn]
+\GuideText{半径为 \qty{25}{\centi\metre} 的转盘以 \qty{4}{\radian\per\second} 匀速转动。
+求边缘上一点的线速度大小。}{A disc of radius \qty{25}{\centi\metre} turns at
+\qty{4}{\radian\per\second}. Find the speed of a point on its rim.}
+\begin{solution}
+\GuideText{先把半径换算为米，再代入 $v=r|\omega|$，得到}
+{Convert the radius to metres and apply $v=r|\omega|$ to get}
+$v=0.25\times4=\qty{1}{\metre\per\second}$\GuideText{。}{.}
+\end{solution}
+\end{example}
+
+\begin{exercise}[label=ex:time]
+\GuideText{沿用\autoref{ex:turn} 的转速。若转盘持续转动 \qty{3}{\second}，
+再反向转动相同的时间，求边缘上一点的路程和位移。}
+{Use the speed in \autoref{ex:turn}. Turn the disc for \qty{3}{\second},
+then reverse it for the same time. Find the distance and displacement.}
+\begin{solution}
+\GuideText{路程为 $1\times(3+3)=\qty{6}{\metre}$。终点与起点重合，位移为零。}
+{The distance is $1\times(3+3)=\qty{6}{\metre}$. The end point is the
+starting point, so the displacement is zero.}
+\end{solution}
+\end{exercise}
+
+\subhead{制作学生版}{Make a student edition}
+\GuideText{用一对花括号限定 \key{answers=false} 的作用域。下方题目有一段解答，
+但它不会排印，也不会推进计数器。独立的证明仍然可见。}
+{Limit \key{answers=false} to a group. The answer to the next problem is in
+the source. It generates no printed material or number. Proofs remain visible.}
+\begin{codeblock}[language=latex,title={\GuideText{局部隐藏答案}{Hide one answer}}]
+{\VividSetup{answers=false}
+ \begin{problem}Find $R_0$.\end{problem}
+ \begin{solution}It is $I_2$.\end{solution}}
+\end{codeblock}
+{\VividSetup{answers=false}
+\begin{problem}\GuideText{求零转角对应的矩阵 $R_0$。}{Find $R_0$.}\end{problem}
+\begin{solution}\GuideText{这是二阶单位矩阵。}{It is the identity matrix of order two.}\end{solution}}
+
+\newpage
+\guidesection{提示框的语气}{Choose the right cue}
+\GuideText{先看读者需要做什么，再选择提示的语气。以下四个环境共用同一套间距、
+图标比例和标题字重。在黑白主题中，图标仍能区分不同用途。}
+{Start with what the reader needs to do. These four panels share their
+spacing, icon scale and title weight. Each symbol remains distinct in print.}
+
+\begin{infobox}[title={\GuideText{读图}{Read the diagram}}]
+\GuideText{图中的弧线标出旋转方向，两个线段表示初始和最终的位置向量。}
+{The arc marks the direction of rotation. The two segments show the initial and final position vectors.}
+\end{infobox}
+\begin{successbox}[title={\GuideText{验算}{Check your work}}]
+\GuideText{验证 $3^2+4^2=(-4)^2+3^2$，先独立检查长度，再检查符号。}
+{Verify $3^2+4^2=(-4)^2+3^2$. Check the signs separately from the length.}
+\end{successbox}
+\begin{warningbox}
+\GuideText{把角度转换成弧度之后，再代入程序中的三角函数。}
+{Convert degrees to radians before calling the trigonometric functions.}
+\end{warningbox}
+\begin{dangerbox}
+\GuideText{位置更新时不要覆盖仍要参与第二个坐标计算的原始 $x$ 值。}
+{Do not overwrite the original $x$ coordinate while it is still needed to calculate the new $y$.}
+\end{dangerbox}
+
+\begin{decorativebox}[style=floral,title={\GuideText{课后思考}{After class}}]
+\GuideText{长度不变能否说明一个平面变换一定是旋转？试着以直线 $y=x$ 为镜面，
+观察一对有方向的坐标轴。}
+{Does preserving length force a plane transformation to be a rotation?
+Reflect the two coordinate axes in the line $y=x$ and examine their orientation.}
+\end{decorativebox}
+\begin{note}
+\GuideText{省略标题用 \key{title=\{\}}，用
+\key{color=VividSecondary} 设置框色。}
+{Use \key{title=\{\}} for a panel without a heading. Override its colour locally
+with \key{color=VividSecondary}.}
+\end{note}
+
+\subhead{让装饰标出学习步骤}{Mark the stages of a lesson}
+\VividLabel[stars]{\GuideText{猜想}{Conjecture}}\qquad
+\VividLabel{\GuideText{作图}{Draw}}\qquad
+\VividLabel[bars]{\GuideText{验证}{Verify}}
+
+\begin{decorativebox}[style=ribbon,title={\GuideText{镜面对称}{Reflection}},color=VividPlum]
+\GuideText{在方格纸上画出 $P=(3,4)$ 和 $Q=(4,3)$。标出两个点的中点，观察线段 $PQ$ 与对称轴的夹角。}
+{Plot $P=(3,4)$ and $Q=(4,3)$ on squared paper. Mark their midpoint and measure the angle between $PQ$ and the mirror line.}
+\end{decorativebox}
+
+\begin{decorativebox}[style=stars,title={},color=VividSky,watermark=figure/keli.png]
+\centering
+{\large\GuideText{再想一步}{One step further}\par}
+\medskip
+\GuideText{如果把反射也写成矩阵，怎样从矩阵判断它会不会改变坐标轴的定向？}
+{Write the reflection as a matrix. Which feature of the matrix detects the change of orientation?}
+\VividDivider
+\GuideText{比较两个矩阵的行列式。}{Compare the determinants of the two matrices.}
+\end{decorativebox}

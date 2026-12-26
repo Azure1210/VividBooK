@@ -1,31 +1,60 @@
-\chapter{版本沿革}
-\section{设计的起点}
-2019 年，作者在阅读《热力学与统计物理导论》的排版示例时，开始尝试把插画章首页
-与中文教材的定理环境放进同一本书。2022 年初，模板以 2.1 版发布。
-此后几个版本加入了分部配图、小目录、数学彩框和多种代码窗口。
+\guidechapter{接口速查}{Quick reference}\label{ch:reference}
+\VividEpigraph{\GuideText{不愿意沟通的话，问题就会永远留在那里。人们就看着，看着……直到眼睁睁地错过所有解决它的机会。}
+{When no one will talk, the problem stays. People keep watching until every chance to solve it has slipped away.}}{\GuideText{长野原宵宫}{Yoimiya}}
+\guidesection{按任务选择环境}{Choose an environment}
+\begingroup
+\small
+\begin{guidetable}{@{}p{.24\linewidth} Y@{}}
+\toprule
+\GuideText{任务}{Purpose}&\GuideText{环境名}{Environment names}\\\midrule
+\guidepair{\GuideText{陈述}{Statements}}{\key{theorem}, \key{definition}, \key{lemma}, \key{corollary}, \key{proposition}, \key{property}}
+\guidepair{\GuideText{前提}{Premises}}{\key{axiom}, \key{postulate}, \key{assumption}}
+\guidepair{\GuideText{练习}{Practice}}{\key{example}, \key{exercise}, \key{problem}}
+\guidepair{\GuideText{论证}{Reasoning}}{\key{proof}, \key{solution}, \key{remark}, \key{note}}
+\guidepair{\GuideText{导读与总结}{Overview}}{\key{introduction}, \key{conclusion}, \key{summary}}
+\guidepair{\GuideText{提示}{Callouts}}{\key{infobox}, \key{successbox}, \key{warningbox}, \key{dangerbox}, \key{decorativebox}}
+\guidepair{\GuideText{源码}{Source}}{\key{codeblock}, \key{terminal}, \key{latexdemo}}
+\bottomrule
+\end{guidetable}
+\endgroup
 
-\section{VividBook 的命名}
-2023 年，项目采用 VividBook 这个名字。模板保留中英文两种界面，
-并尝试降低代码排版对外部工具的依赖。
+\GuideText{前三组默认编号。需要省略编号时，用星号形式或 \key{numbered=false}。\par
+类选项 \key{theorems=section} 会在每一节重新计数。若希望不同类型的陈述依次编号，选择 \key{counters=shared}。}
+{The first three groups are numbered. The next two default to unnumbered.
+A star or \key{numbered=false} omits the number. Choose \key{theorems=section}
+to restart each section, or \key{counters=shared} for a common sequence.}
 
-\section{第七版的写作方式}
-先用文档类选项确定语言、字体与所需模块，再在导言区设置版面。
-下面的配置启用章内小目录，正文里的分组则可以临时改变主题颜色、行距和解答可见性。
+\begin{codeblock}[language=latex,title={\GuideText{局部样式与标签}{Local style and label}}]
+\begin{lemma}[title={Symmetry},label=lem:sym,style=ruled]
+  $R_\theta^{-1}=R_{-\theta}$.
+\end{lemma}
+\autoref{lem:sym}
+\end{codeblock}
+\GuideText{经典标题签用 \key{tab}，角标用 \key{corner}，练习用 \key{practice}，双线花框用 \key{floral}。编号陈述可以用 \key{label} 键，
+也可以把 \cmd{label} 放在环境开头。}
+{Use \key{tab} for a raised title, \key{corner} for a corner tab, \key{practice} for exercises and \key{floral} for a double rule. Supply a \key{label} key for a numbered statement or
+put \cmd{label} at the start of the environment.}
 
-\begin{VividCode}
-\documentclass[language=zh,theme=azure,units]{vividbook}
-\VividSetup{
-  layout={margin=25mm,line-spacing=1.35},
-  chapter={style=modern,mini-toc=true}
-}
-\end{VividCode}
+\newpage
+\guidesection{按需加载与自定义}{Load only what you need}
+\GuideText{写作期间，用 \key{mode=draft} 跳过类管理的图片。没有彩框和程序的纯文字书稿
+可关闭 \key{boxes} 与 \key{code}。文献模块默认关闭。}
+{While writing, set \key{mode=draft} to omit class-managed artwork.
+Disable \key{boxes} and \key{code} for a text-only book. The bibliography
+module is off by default.}
 
-{\VividSetup{theme=jade,answers=false}
-\begin{exercise}
-将第\ref{ch:program}章中的旋转角度改成零，程序输出的坐标有何变化？
-\end{exercise}
-\begin{solution}
-坐标不变。
-\end{solution}
-}
-同一份练习可以排成学生版或教师版。这里隐藏了解答，题目编号照常保留。
+\begin{codeblock}[language=latex,title={\GuideText{简约学术书稿}{A minimal academic layout}}]
+\documentclass[theme=minimal,boxes=false,code=false,
+  mode=draft,theorems=chapter]{vividbook}
+\VividSetup{design={section-before=14pt,rule=.5pt,
+  chapter-font={\rmfamily\bfseries\LARGE}}}
+\end{codeblock}
+
+\begin{summary}
+\GuideText{语言与字体决定加载的模块，放在类选项中。边距和小目录在导言区设定。
+章图、主题、框线和解答可见性可在正文中分组设置。}
+{Choose language and font presets when loading the class. Set margins and
+local contents in the preamble. Chapter art, themes, rules and answer
+visibility can change within a group.}
+\end{summary}
+\input{cha/zhixie}

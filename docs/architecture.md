@@ -1,4 +1,5 @@
 # VividBook 7.0 第一阶段技术说明
+> 本文是第一阶段的历史记录。第二阶段的模块关系见 [设计系统](design.md)，现行接口见 [API](api.md)。
 
 审计基线为本地提交 `e096543`。检查范围包括旧类的 2,268 行和 51 个直接依赖、入口与五个章节文件、六条文献、Makefile、回归样例及仓库内的图形资源。旧版 PDF 仅用于核对视觉意图。接口定义以 [README](../README.md) 为准。
 
@@ -65,7 +66,7 @@ VividBooK/
 | [tcolorbox](https://ctan.org/pkg/tcolorbox)、[PGF/TikZ](https://ctan.org/pkg/pgf)（tikz）、pgfornament、varwidth | 移出第一阶段运行依赖 | 基础装饰采用色块和侧线。保留皮肤、花饰与水印需求，第二阶段按功能重新评估绘图开销和跨页边界 |
 | [mdframed](https://ctan.org/pkg/mdframed) | 替换 | 分页提示框和定理统一用 [framed](https://ctan.org/pkg/framed) 的 MakeFramed、FrameCommand、FrameRestore。颜色和宽度局限在框内 |
 | fontawesome、pifont、manfnt、bbding、adforn | 删除 | 避免图标私用区、编码字体与装饰专用字族。图标语义暂由标题和颜色表示 |
-| listings、minted、fvextra | 选用 [fvextra](https://ctan.org/pkg/fvextra) | 按需加载，支持逐字抄录、长行和行高亮。无外部命令、Python 高亮器或执行代码的默认路径 |
+| listings、fvextra | 选用 [fvextra](https://ctan.org/pkg/fvextra) | 按需加载，支持逐字抄录、长行和行高亮。无外部命令、Python 高亮器或执行代码的默认路径 |
 | hyperref、biblatex | 保留 [hyperref](https://ctan.org/pkg/hyperref)，新增 [bookmark](https://ctan.org/pkg/bookmark)，按需启用 [biblatex](https://ctan.org/pkg/biblatex) | 文献后端固定为 [Biber](https://ctan.org/pkg/biber)。中英文共用数据库，中文样式可选 [biblatex-gb7714-2015](https://ctan.org/pkg/biblatex-gb7714-2015)。缩写统一用直立大写，避免对中文字体请求小型大写字形 |
 | csquotes、enumitem、caption、footmisc、booktabs、multicol、multirow、makecell、ulem | 交给作者按需使用 | 现有基础环境可直接使用标准引号、列表、题注、脚注和表格。恢复复杂版面时按具体功能选择依赖 |
 | lipsum、hologo、zhlipsum、animate | 移出默认示例和类 | 使用真实书稿内容，致谢页采用静态首帧。zhlipsum 和 animate 仅为旧示例引入 |

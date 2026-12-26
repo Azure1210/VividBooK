@@ -1,27 +1,194 @@
 %% VividBook — LPPL 1.3c or later
 \ProvidesExplPackage{vividbook-theorems}{2026-12-26}{7.0}{Statements and solutions}
 \RequirePackage{amsthm}
-
-% Each kind owns its counter, so autoref can identify it without aliases.
 \clist_const:Nn \c__vivid_statements_clist
+  { theorem,definition,postulate,axiom,lemma,proposition,corollary,
+    assumption,property,example,exercise,problem }
+\clist_const:Nn \c__vivid_discussion_clist
+  { proof,solution,remark,note,conclusion,summary,introduction }
+\keys_define:nn {vividbook/statement}
   {
-    theorem, definition, postulate, axiom, lemma, proposition, corollary,
-    assumption, property, example, exercise, problem
+    label .tl_set:N = \l__vivid_box_label_tl,
+    numbered .bool_set:N = \l__vivid_numbered_bool,
+    framed .bool_set:N = \l__vivid_framed_bool
   }
+\bool_new:N \l__vivid_qed_bool
+% A tab participates in the collected paragraph. The label and the anchor
+% are created at the real start of the environment, even across a page break.
+\bool_new:N \l__vivid_tab_bool
+\bool_new:N \l__vivid_corner_bool
+\bool_new:N \l__vivid_practice_bool
+\cs_new_protected:Npn \__vivid_head:nnn #1#2#3
+  {
+    \bool_if:NTF \l__vivid_tab_bool
+      {
+        \bool_if:NTF \l__vivid_corner_bool
+          { \hspace*{-\vivid_dim:n{padding}} }
+          { \hspace*{\dimexpr\vivid_dim:n{tab-inset}-\vivid_dim:n{padding}\relax} }
+        \vivid_tag:nn{VividTabText}
+          { \thmname{#1}\thmnumber{\nobreakspace#2}\thmnote{\space(#3)} }
+      }
+      {
+        \bool_if:NTF\l__vivid_practice_bool
+          { \colorbox{VividBoxColor!9!VividBackground}{\thmname{#1}\thmnumber{\nobreakspace#2}} }
+          { \thmname{#1}\thmnumber{\nobreakspace#2} }
+        \thmnote{\enspace{\color{VividText}#3}}
+      }
+  }
+\cs_new_protected:Npn \__vivid_classic_statement:n #1
+  {
+    \tl_set:Nn \l__vivid_suit_tl {\spadesuit}
+    \str_case:nnF {#1}
+      {
+        {theorem}{\vivid_frame_setup:nnn{}{tab}{VividAccent}
+          \tl_set:Nn \l__vivid_suit_tl {\heartsuit}}
+        {definition}{\vivid_frame_setup:nnn{}{tab}{VividMint}
+          \tl_set:Nn \l__vivid_suit_tl {\clubsuit}
+          \str_if_eq:VnT \l__vivid_theme_str {classic}{\colorlet{VividTabText}{VividText}}}
+        {axiom}{\vivid_frame_setup:nnn{}{tab}{VividSky}}
+        {postulate}{\vivid_frame_setup:nnn{}{tab}{VividPlum}}
+        {proposition}{\vivid_frame_setup:nnn{}{tab}{VividIndigo}}
+        {corollary}{\vivid_frame_setup:nnn{}{tab}{VividPink}}
+        {lemma}{\vivid_frame_setup:nnn{}{tab}{VividGold}\str_if_eq:VnT \l__vivid_theme_str {classic}{\colorlet{VividTabText}{VividText}}}
+        {property}{\vivid_frame_setup:nnn{}{corner}{VividSky}}
+        {assumption}{\vivid_frame_setup:nnn{}{corner}{VividAccent}}
+        {example}{\vivid_frame_setup:nnn{}{corner}{VividSecondary}}
+        {exercise}{\vivid_frame_setup:nnn{}{practice}{VividIndigo}}
+        {problem}{\vivid_frame_setup:nnn{}{practice}{VividIndigo}}
+        {proof}{\vivid_frame_setup:nnn{}{quiet}{VividSecondary}}
+        {solution}{\vivid_frame_setup:nnn{}{quiet}{VividIndigo}}
+      }
+      {\bool_set_true:N\l__vivid_framed_bool
+       \vivid_frame_setup:nnn{}{marginal}{VividPink}}
+  }
+\msg_new:nnn {vividbook}{unnumbered}
+  { Label~'#1'~needs~a~numbered~statement.~Remove~the~label~or~set~numbered=true. }
+\msg_new:nnn {vividbook}{no-boxes}
+  { The~framed~option~requires~the~class~option~boxes=true. }
+
 \newtheoremstyle{vivid}
-  { .75\baselineskip } { .75\baselineskip } { \normalfont } { }
-  { \sffamily\bfseries\color{VividAccent} } { } { .75em } { }
+  { 0pt }
+  { 0pt }
+  { \normalfont } { }
+  { \vivid_type:n{box}\color{VividBoxColor} }
+  { } { .75em }
+  { \__vivid_head:nnn{#1}{#2}{#3} }
 \theoremstyle{vivid}
-\clist_map_inline:Nn \c__vivid_statements_clist
+% amsthm steps the counter exactly once, inside the upper material.
+% Prefixing also keeps the introduction counter separate from biblatex's.
+\cs_new_protected:Npn \__vivid_declare:n #1
   {
-    \newtheorem{#1}{\vivid_text:n{#1}}[\l__vivid_theorems_str]
-    \newtheorem*{#1*}{\vivid_text:n{#1}}
+    \bool_lazy_and:nnTF {\l__vivid_shared_bool} { !\str_if_eq_p:nn{#1}{theorem} }
+      { \newtheorem{vivid#1}[vividtheorem]{\vivid_text:n{#1}} }
+      { \newtheorem{vivid#1}{\vivid_text:n{#1}}[\l__vivid_theorems_str] }
+    \newtheorem*{vivid#1*}{\vivid_text:n{#1}}
   }
-\newtheorem*{remark}{\vivid_text:n{remark}}
-\newtheorem*{conclusion}{\vivid_text:n{conclusion}}
+\clist_map_function:NN \c__vivid_statements_clist \__vivid_declare:n
+\clist_map_function:NN \c__vivid_discussion_clist \__vivid_declare:n
 \theoremstyle{plain}
-\RenewDocumentCommand \proofname { } { \vivid_text:n { proof } }
-\NewDocumentEnvironment{solution}{ O{\vivid_text:n{solution}} +b }
-  { \bool_if:NT \l__vivid_answers_bool { \begin{proof}[#1] #2 \end{proof} } }
-  { }
+
+\cs_new_protected:Npn \__vivid_statement_setup:n #1
+  {
+    \bool_set_eq:NN \l__vivid_framed_bool \l__vivid_boxes_bool
+    \clist_if_in:NnTF \c__vivid_statements_clist {#1}
+      { \bool_set_true:N \l__vivid_numbered_bool }
+      { \bool_set_false:N \l__vivid_numbered_bool }
+    \bool_set_false:N \l__vivid_qed_bool
+    \clist_if_in:nnTF {proof,solution,remark,note}{#1}
+      {
+        \bool_set_false:N \l__vivid_framed_bool
+        \clist_if_in:nnT {proof,solution}{#1} { \bool_set_true:N \l__vivid_qed_bool }
+        \vivid_frame_setup:nnn{}{quiet}{VividMuted}
+      }
+      {
+        \clist_if_in:nnTF {example,exercise,problem}{#1}
+          { \vivid_frame_setup:nnn{}{outline}{VividAccent} }
+          {
+            \clist_if_in:nnTF {definition,assumption,property,summary,conclusion,introduction}{#1}
+              { \vivid_frame_setup:nnn{}{quiet}{VividSecondary} }
+              { \vivid_frame_setup:nnn{}{band}{VividPrimary} }
+          }
+      }
+  }
+\tl_new:N \l__vivid_statement_env_tl
+\tl_new:N \l__vivid_frame_options_tl
+\cs_new_protected:Npn \__vivid_statement_begin:nnn #1#2#3
+  {
+    \str_if_eq:nnT{#1}{solution}
+      {
+        \bool_if:NT\l__vivid_practice_bool
+          {
+            \par\nobreak\medskip
+            \noindent\hspace*{-\vivid_dim:n{padding}}
+            \hbox_to_wd:nn{\dim_eval:n{\linewidth+2\vivid_dim:n{padding}}}
+              {\leaders\hbox_to_wd:nn{.6em}{\rule{.28em}{\vivid_dim:n{rule}}\hss}\hfill}
+            \hspace*{-\vivid_dim:n{padding}}\par\nobreak
+          }
+      }
+    \__vivid_statement_setup:n {#1}
+    \colorlet{VividTabText}{VividBackground}
+    \bool_lazy_and:nnT{\l__vivid_classic_bool}{\l__vivid_boxes_bool}
+      { \__vivid_classic_statement:n{#1} }
+    \keys_set_known:nnN {vividbook/statement}{#3}\l__vivid_frame_options_tl
+    \keys_set:nV {vividbook/frame}\l__vivid_frame_options_tl
+    \str_if_eq:nnT {#2}{*}{\bool_set_false:N \l__vivid_numbered_bool}
+    \bool_set:Nn \l__vivid_corner_bool {\str_if_eq_p:Vn\l__vivid_box_style_str{corner}}
+    \bool_set:Nn \l__vivid_tab_bool
+      { \l__vivid_framed_bool && (\l__vivid_corner_bool || \str_if_eq_p:Vn\l__vivid_box_style_str{tab}) }
+    \bool_set:Nn \l__vivid_practice_bool
+      { \l__vivid_framed_bool && \str_if_eq_p:Vn\l__vivid_box_style_str{practice} }
+    \tl_set:Ne \l__vivid_statement_env_tl
+      { vivid#1\bool_if:NF \l__vivid_numbered_bool {*} }
+    \bool_if:NT \l__vivid_framed_bool
+      {
+        \bool_if:NF \l__vivid_boxes_bool {\msg_error:nn{vividbook}{no-boxes}}
+        \begin{tcolorbox}[vivid/panel]
+      }
+    \bool_if:NF \l__vivid_framed_bool {\par\addvspace{\vivid_dim:n{box-gap}}}
+    \use:e
+      {
+        \exp_not:N \begin{\l__vivid_statement_env_tl}
+        [\exp_not:V \l__vivid_box_title_tl]
+      }
+    \tl_if_blank:VF \l__vivid_box_label_tl
+      {
+        \bool_if:NTF \l__vivid_numbered_bool
+          { \exp_args:NV \label \l__vivid_box_label_tl }
+          { \msg_error:nnV{vividbook}{unnumbered}\l__vivid_box_label_tl }
+      }
+    \bool_if:NT \l__vivid_qed_bool { \pushQED{\qed} }
+    \leavevmode
+    \bool_if:NT \l__vivid_tab_bool
+      { \unskip\par\nobreak\smallskip
+        \bool_if:NF \l__vivid_corner_bool {\itshape}
+        \noindent }
+    \ignorespaces
+  }
+\cs_new_protected:Npn \__vivid_statement_end:
+  {
+    \bool_if:NT \l__vivid_qed_bool { \popQED }
+    \exp_args:NV \end \l__vivid_statement_env_tl
+    \bool_if:NT \l__vivid_framed_bool { \end{tcolorbox} }
+    \bool_if:NF \l__vivid_framed_bool {\par\addvspace{\vivid_dim:n{box-gap}}}
+  }
+\cs_new_protected:Npn \__vivid_wrap:nn #1#2
+  {
+    \str_if_eq:nnTF{#1}{solution}
+      {
+        \NewDocumentEnvironment{solution#2}{O{} +b}
+          {
+            \bool_if:NT \l__vivid_answers_bool
+              { \__vivid_statement_begin:nnn{solution}{#2}{##1}##2\__vivid_statement_end: }
+          }{}
+      }
+      {
+        \DeclareDocumentEnvironment{#1#2}{O{}}
+          { \__vivid_statement_begin:nnn{#1}{#2}{##1} }
+          { \__vivid_statement_end: }
+      }
+  }
+\cs_new_protected:Npn \__vivid_environments:n #1
+  { \__vivid_wrap:nn{#1}{} \__vivid_wrap:nn{#1}{*} }
+\clist_map_function:NN \c__vivid_statements_clist \__vivid_environments:n
+\clist_map_function:NN \c__vivid_discussion_clist \__vivid_environments:n
 \endinput

@@ -1,25 +1,32 @@
-"""Check the final artifacts, including clickable PDF destinations. Run via make check."""
+"""Optional maintainer checks. No Python code is called by the document class."""
 from pathlib import Path
 import re
 import subprocess
 
 from pypdf import PdfReader
 
-
 BUILD = Path("build")
-FONTS = {
-    "core": "TeXGyreTermesMath",
-    "minimal-zh": "TeXGyreTermesMath",
-    "minimal-en": "LibertinusMath",
-    "VividBook": "TeXGyreTermesMath",
-    "custom": "TeXGyrePagellaMath",
-    "regression": "LatinModernMath",
+BOOKS = {"VividBook", "VividBook-en"}
+JOBS = {
+    # language, ISO width or tablet width (mm), expected embedded mathematics
+    "core": ("zh-CN", 210, "TeXGyreTermesMath"),
+    "minimal-zh": ("zh-CN", 210, "TeXGyreTermesMath"),
+    "minimal-en": ("en", 210, "LibertinusMath"),
+    "VividBook": ("zh-CN", 210, "TeXGyreTermesMath"),
+    "VividBook-en": ("en", 210, "LibertinusMath"),
+    "custom": ("en", 176, "TeXGyrePagellaMath"),
+    "regression": ("en", 148, "LatinModernMath"),
+    "teaching": ("zh-CN", 148, "TeXGyreTermesMath"),
+    "layout": ("en", 162, "LibertinusMath"),
+    "source": ("en", 148, "LibertinusMath"),
+    "covers": ("zh-CN", 148, "TeXGyreTermesMath"),
+    "illustrated": ("zh-CN", 148, "TeXGyreTermesMath"),
 }
 BIB = {
     "minimal-zh": {"cn1", "en1"},
     "minimal-en": {"cn1", "en1"},
     "custom": {"en1"},
-    "VividBook": {"cn1", "cn2", "cn3", "en1", "en2", "en3"},
+    **{name: {"cn1", "cn2", "cn3", "en1", "en2", "en3", "vivid"} for name in BOOKS},
 }
 
 
@@ -32,7 +39,8 @@ def check_log(base):
     log = base.with_suffix(".log").read_text(encoding="utf-8", errors="replace")
     problems = re.findall(
         r"^.*(?:Warning:|Error:|Missing character:|Overfull|Underfull|"
-        r"duplicate destination|destination with the same identifier).*$", log, re.M
+        r"duplicate destination|destination with the same identifier|"
+        r"warning\s+\(pdf backend\)).*$", log, re.M
     )
     require(not problems, f"{base}.log\n" + "\n".join(problems))
     if base.name in BIB:
@@ -45,25 +53,61 @@ def check_log(base):
 
 def check_links(reader, base):
     destinations = reader.named_destinations
-    links = set()
+    links, urls = set(), set()
+    by_page = []
     for page in reader.pages:
-        if "/Annots" not in page:
-            continue
-        for annot in page["/Annots"]:
+        current = set()
+        for annot in page.get("/Annots", []):
             action = annot.get_object().get("/A")
-            if action is None or action.get_object().get("/S") != "/GoTo":
+            if action is None:
                 continue
-            target = action.get_object()["/D"]
-            require(target in destinations, f"{base} missing target {target}")
-            require(reader.get_destination_page_number(destinations[target]) >= 0, target)
-            links.add(target)
+            action = action.get_object()
+            if action.get("/S") == "/URI":
+                urls.add(action["/URI"])
+            if action.get("/S") == "/GoTo":
+                target = action["/D"]
+                require(target in destinations, f"{base} missing target {target}")
+                require(reader.get_destination_page_number(destinations[target]) >= 0, target)
+                current.add(target)
+        links.update(current)
+        by_page.append(current)
     require(reader.outline, f"{base} missing PDF outline")
     for key in BIB.get(base.name, ()):
         require(any(link.endswith("@" + key) for link in links), f"{base} citation {key}")
     if base.name.startswith("minimal-"):
-        require({"section.1.1", "definition.1.1", "equation.1.1"} <= links, links)
+        require({"section.1.1", "vividdefinition.1.1", "equation.1.1"} <= links, links)
     if base.name == "regression":
-        require({"part.1", "chapter.1", "theorem.1.1.1", "lemma.A.1.1"} <= links, links)
+        require({"part.1", "chapter.1", "vividtheorem.1.1.1", "vividlemma.A.1.1"} <= links, links)
+    if base.name in BOOKS:
+        require("https://doi.org/10.1108/CFRI-06-2017-0156" in urls, urls)
+        require("https://github.com/Azure1210/VividBooK" in urls, urls)
+        require({"equation.4.1", "vividtheorem.4.2", "vividdefinition.4.1"} <= links, links)
+        require(any(t.startswith("figure.caption.") for t in by_page[1]), by_page[1])
+        require(any(t.startswith("table.caption.") for t in by_page[1]), by_page[1])
+        # Classic part pages list chapters and all their sections, with no
+        # entries from adjacent parts, the appendix or the bibliography.
+        for page_num, chapters in ((4, range(1, 4)), (10, range(4, 8))):
+            expected = {f"chapter.{n}" for n in chapters}
+            expected.update(f"section.{n}.{s}" for n in chapters
+                            for s in range(1, 4 if n == 1 else 3))
+            require(by_page[page_num] == expected, (base, page_num, by_page[page_num]))
+        require({"part.1", "part.2", "appendix.A"} <= by_page[3], by_page[3])
+        for n, physical in enumerate((5, 7, 9, 11, 13, 15, 17), 1):
+            target = destinations[f"chapter.{n}"]
+            require(reader.get_destination_page_number(target) == physical, (base, n))
+        roots = [reader.get_destination_page_number(d) for d in reader.outline if not isinstance(d, list)]
+        require(roots == [1, 2, 3, 4, 10, 18, 20], (base, roots))
+        page_targets = [d for n, d in destinations.items() if n.startswith("page.")]
+        require({reader.get_destination_page_number(d) for d in page_targets} == set(range(1, 21)), base)
+    if base.name == "illustrated":
+        require({"chapter.1", "vividtheorem.1.1"} <= by_page[4], by_page)
+    if base.name in BOOKS | {"layout", "regression", "illustrated"}:
+        toc = base.with_suffix(".toc").read_text(encoding="utf-8")
+        folios = reader.page_labels
+        for number, target in re.findall(r"\}\{(\w+)\}\{([^{}]+)\}%$", toc, re.M):
+            require(target in links, (base, target))
+            physical = reader.get_destination_page_number(destinations[target])
+            require(folios[physical] == number, (base, target, folios[physical], number))
     return links
 
 
@@ -72,35 +116,63 @@ def check_labels(base):
     labels = {
         key: (number, page, target)
         for key, number, page, target in re.findall(
-            r"\\newlabel\{([^}]+)\}\{\{([^}]*)\}\{([^}]*)\}\{[^}]*\}\{([^}]*)\}", aux
+            r"\\newlabel\{([^}]+)\}\{\{([^}]*)\}\{([^}]*)\}\{.*?\}\{([^{}]*)\}\{\}\}", aux
         )
     }
     if base.name == "regression":
-        require(labels["part:first"][2] == "part.1", labels)
+        require(labels["part:first"] == ("I", "1", "part.1"), labels)
         require(labels["ch:first"][2] == "chapter.1", labels)
         require(labels["thm:first"][0] == labels["thm:end"][0] == "1.1.1", labels)
-        require(int(labels["thm:first"][1]) < int(labels["thm:end"][1]), labels)
+        require(labels["thm:first"][2] == labels["thm:end"][2], labels)
+        require(int(labels["thm:end"][1]) - int(labels["thm:first"][1]) == 2, labels)
         require(labels["thm:next"][0] == "1.1.2", labels)
-        require(labels["thm:reset"][0] == "1.2.1", labels)
+        require(labels["thm:reset"][0] == labels["ex:one"][0] == "1.2.1", labels)
         require(labels["lem:last"][0] == "A.1.1", labels)
-    if base.name == "VividBook":
-        require(labels["ch:rotation"][2] == "chapter.1", labels)
-        require(labels["ch:program"][2] == "chapter.2", labels)
+    if base.name == "teaching":
+        require(labels["thm:begin"] == ("1.1", "1", "vividtheorem.1.1"), labels)
+        require(labels["thm:finish"][:2] == ("1.1", "2"), labels)
+        require(labels["lem:new"][0] == "1.2" and labels["def:new"][0] == "1.3", labels)
+        require(labels["proof:new"][0] == "1.4" and labels["prop:new"][0] == "2.1", labels)
+    if base.name in BOOKS:
+        require(labels["ch:rotation"][2] == "chapter.4", labels)
+        require(labels["ch:program"][2] == "chapter.6", labels)
+        require(labels["def:rotation"][0] == "4.1" and labels["thm:norm"][0] == "4.2", labels)
+        require(labels["part:science"][1:] == ("7", "part.2"), labels)
+
+
+def check_artwork(pdf):
+    # Compare only picture areas. Titles and body text may vary by edition.
+    def crop(path, page, fraction):
+        data = subprocess.check_output([
+            "pdftoppm", "-f", str(page), "-l", str(page), "-singlefile",
+            "-scale-to", "470", path,
+        ]).split(b"\n", 3)[3]
+        return data[:int(len(data) * fraction)]
+
+    for old, new, height in [(1, 1, .55), (4, 4, .23), (5, 5, .22),
+                             (6, 6, .24), (31, 19, .23)]:
+        reference = crop("VividBook.pdf", old, height)
+        actual = crop(pdf, new, height)
+        require(len(reference) == len(actual) > 0, (pdf, new))
+        error = sum(abs(a - b) for a, b in zip(reference, actual)) / len(actual)
+        require(error < 12, f"{pdf} artwork on page {new}, mean channel error {error:.2f}")
 
 
 def check_pdf(base):
     pdf = base.with_suffix(".pdf")
     reader = PdfReader(pdf)
-    lang = "en" if base.name in {"minimal-en", "regression", "custom"} else "zh-CN"
+    lang, width, math = JOBS[base.name]
     require(reader.root_object["/Lang"] == lang, pdf)
-    width = {"regression": 148, "custom": 176}.get(base.name, 210)
-    require(abs(float(reader.pages[0].mediabox.width) * 25.4 / 72 - width) < 0.1, pdf)
+    height = {148: 210, 162: 216, 176: 250, 210: 297}[width]
+    for page in reader.pages:
+        require(abs(float(page.mediabox.width) * 25.4 / 72 - width) < 0.1, pdf)
+        require(abs(float(page.mediabox.height) * 25.4 / 72 - height) < 0.1, pdf)
     links = check_links(reader, base)
     fonts = subprocess.check_output(["pdffonts", pdf], text=True)
-    require(FONTS[base.name] in fonts and re.search(r"Yinshui|Fandol", fonts), fonts)
+    require(math in fonts and re.search(r"Yinshui|Fandol", fonts), fonts)
     require("Type 3" not in fonts, fonts)
     contents = subprocess.check_output(["pdftotext", "-layout", pdf, "-"], text=True)
-    pages = [re.sub(r"\s+", "", p) for p in contents.split("\f")]
+    pages = [re.sub(r"\s+", "", p) for p in contents.split("\f")[:len(reader.pages)]]
     text = "".join(pages)
     require("??" not in text, pdf)
     if base.name == "core":
@@ -111,13 +183,39 @@ def check_pdf(base):
         require("欧氏范数" in text and "(1.1)" in text, pdf)
     if base.name == "regression":
         require("VISIBLEANSWER" in text and "HIDDENANSWER" not in text, pdf)
-        require(text.count("Inthispart") == 2 and text.count("Inthischapter") == 2, pdf)
+        require(text.count("Contents") == 3 and text.count("Inthischapter") == 2, pdf)
         require("Chapter1,Theorem1.1.1" in text and "中文注释" in text, pdf)
-    if base.name == "VividBook":
-        part, = [p for p in pages if "本部分目录" in p]
-        require("第二章" in part and "附录" not in part and "参考文献" not in part, pdf)
-        require(text.count("本章目录") == 3 and "坐标不变。" not in text, pdf)
-        require(all(pages[:len(reader.pages)]), f"{pdf} empty page")
+    if base.name == "layout":
+        blanks = {n for n, p in enumerate(pages, 1) if not p}
+        require(blanks == {2, 6, 12, 14, 16, 18}, (pdf, blanks))
+        require("Experiment26" in pages[2] and "Anotherpart" in pages[3], pdf)
+        require("Thegeometryofmotion" in pages[4] and "Anotherpart" not in pages[4], pdf)
+        require("Supplement" not in pages[12] and "Textonly" in text, pdf)
+        require("SectionA.1" in pages[16], pdf)
+    if base.name == "teaching":
+        require(all(t in text for t in ("盒内脚注", "嵌套", "见第1章", "引理1.2", "证明1.4", "命题2.1")), pdf)
+    if base.name == "covers":
+        require(len(pages) == 5 and all("出版工作室" in p for p in pages[:3]), pdf)
+        require(pages[3] == "简明版", pdf)
+    if base.name == "illustrated":
+        require(len(pages) == 6 and not pages[1], pdf)
+        require("本章的第一段文字" in pages[3] and "平方和" in pages[3], pdf)
+        require("无编号的结语" in pages[5] and "本章目录" not in pages[5], pdf)
+    if base.name == "source":
+        require("Verbatiminputexecuted" in text and "中文注释" in text, pdf)
+        require("STARTLIST" in pages[1] and "ENDLIST" in pages[2], pdf)
+        require("43#ENDLIST" in pages[2], pdf)
+    if base.name in BOOKS:
+        require(len(pages) == 21 and all(pages), pdf)
+        check_artwork(pdf)
+        names = ("部分目录", "本章目录", "参考文献", "这是二阶单位矩阵") if lang == "zh-CN" else (
+            "Contents", "Inthischapter", "Bibliography", "Itistheidentitymatrixofordertwo")
+        require(all(names[0] in pages[n] for n in (4, 10)), pdf)
+        require(text.count(names[1]) == 6, pdf)
+        require("BringingColortoKnowledge" in pages[0] and "Azure1210" in pages[0], pdf)
+        require("VividBook" in pages[5], pdf)
+        require(names[2] in pages[-1] and names[3] not in text, pdf)
+        require("10.1108/CFRI-06-2017-0156" in pages[-1], pdf)
     print(f"PASS {pdf}  {len(reader.pages)} pages, {len(links)} distinct internal links")
 
 
@@ -127,6 +225,12 @@ def check_errors():
         "engine": ("pdflatex", "", "", "requires XeLaTeX or LuaLaTeX"),
         "old": ("xelatex", "lang=cn", "", "Unknown VividBook key 'lang'"),
         "enum": ("xelatex", "language=fr", "", "vividbook/language"),
+        "theme": ("xelatex", "theme=ultra", "", "vividbook/theme"),
+        "binding": ("xelatex", "", r"\VividSetup{layout={binding=-5mm}}", "Invalid page geometry"),
+        "art": ("xelatex", "", r"\VividSetup{design={chapter-height=.95}}", "Invalid illustration height"),
+        "language": ("xelatex", "code", r"\begin{document}\begin{codeblock}[language=unknown]", "vividbook/source/language"),
+        "counter": ("xelatex", "counters=custom", "", "vividbook/counters"),
+        "label": ("xelatex", "", r"\begin{document}\begin{lemma*}[label=bad]", "needs a numbered statement"),
         "bool": ("xelatex", "boxes=yes", "", "accepts boolean"),
         "nested": ("xelatex", "", r"\VividSetup{chapter={typo=true}}", "vividbook/chapter/typo"),
         "length": ("xelatex", "", r"\VividSetup{layout={margin=99mm}}", "Invalid margin"),
@@ -151,7 +255,7 @@ def check_errors():
 
 if __name__ == "__main__":
     for engine_dir in ("xe", "lua"):
-        for name in FONTS:
+        for name in JOBS:
             job = BUILD / engine_dir / name
             check_log(job)
             check_labels(job)

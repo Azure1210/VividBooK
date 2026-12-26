@@ -48,7 +48,11 @@
 \cs_new_protected:Npn \__vivid_support_fonts:
   {
     \__vivid_gyre_family:Nn \setsansfont { heros }
-    \__vivid_gyre_family:Nn \setmonofont { cursor }
+    \IfFontExistsTF{CascadiaCode-Regular.otf}
+      { \setmonofont{CascadiaCode}[Extension=.otf,UprightFont=*-Regular,
+          BoldFont=*-Bold,ItalicFont=*-Italic,BoldItalicFont=*-BoldItalic,
+          Scale=MatchLowercase,RawFeature=-calt] }
+      { \__vivid_gyre_family:Nn \setmonofont { cursor } }
   }
 \str_case:Vn \l__vivid_font_str
   {

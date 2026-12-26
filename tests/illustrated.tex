@@ -1,0 +1,24 @@
+% Real classic art on a narrow page. Chapter art changes before shipout.
+\documentclass[paper=a5,twoside,theme=classic]{vividbook}
+\VividSetup{part={mini-toc=true,image=figure/cov18.pdf},
+ chapter={mini-toc=true},design={chapter-height=.29}}
+\begin{document}
+\frontmatter
+\tableofcontents
+\mainmatter
+\part{在双面小开本中保留原来的分部插图与局部目录}
+\VividSetup{chapter={image=figure/1210.pdf}}
+\chapter{一行放不下的中文章名应该换行，而且不能遮住本章的第一段文字}\label{ch:art}
+\section{检查插图与标题}
+\VividSetup{chapter={image=figure/sd6.pdf}}
+\begin{decorativebox}[style=stars,color=VividSky,title={}]
+  章名和正文分开排版。\autoref{ch:art}的横幅仍应使用第一幅图。
+\end{decorativebox}
+\begin{theorem}[label=thm:art,title=平方和]若 $x,y$ 为实数，则 $x^2+y^2\ge 0$。\end{theorem}
+\chapter{另一幅插图}
+\section{验证跳转}
+\autoref{thm:art}。回到\autoref{ch:art}。
+\VividSetup{chapter={style=plain}}
+\VividUnnumberedChapter{无编号的结语}
+最后一页没有章图。
+\end{document}

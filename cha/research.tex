@@ -1,0 +1,38 @@
+\guidechapter{引用与文献表}{Citations and sources}\label{ch:research}
+\guidesection{先确定引文形式}{Choose a citation system}
+\GuideText{这份书目保留了项目早期的中英文经济学论文。阅读信贷配置与金融摩擦的讨论，
+可从文献\cite{cn1,en1} 开始。投资结构与价格指数见文献\cite{cn2,cn3}。
+另两条英文记录展示了长篇名和期刊字段\cite{en2,en3}。}
+{The project bibliography includes economic studies in both languages.
+Compare the records for credit allocation and financial frictions \cite{cn1,en1}
+with the studies of investment and price indices \cite{cn2,cn3}.
+Two more records illustrate long titles and journal fields \cite{en2,en3}.}
+
+\begin{guidetable}{@{}l Y@{}}
+\toprule
+\GuideText{样式}{Style}&\GuideText{适用场景}{When to use it}\\\midrule
+\guidepair{numeric}{\GuideText{按引用顺序排列，连续数字可压缩。适合技术手册。}
+{Number by first citation. Adjacent numbers can form a range.}}
+\guidepair{authoryear}{\GuideText{突出作者和年份。适合在正文中比较多篇研究。}
+{Keep the author and date visible when comparing studies.}}
+\guidepair{gb7714}{\GuideText{调用 GB/T 7714—2015 样式，区分文献类型。}
+{Use the GB/T 7714–2015 style with document type markers.}}
+\bottomrule
+\end{guidetable}
+
+\guidesection{让链接指向原文}{Link to the source}
+\GuideText{在类选项中选择一种文献样式，导言区指定数据库。在正文中引用记录键，
+然后在书末打印书目。以下为分散在三个位置的命令。}
+{Select a style in the class options. Register the database in the preamble,
+cite a key in the text and print the list at the end. The lines below belong
+to these different parts of a manuscript.}
+\begin{codeblock}[language=latex,title={\GuideText{书目工作流}{Bibliography workflow}}]
+\documentclass[bibliography=numeric]{vividbook}
+\addbibresource{reference.bib}
+\cite{cn1,en1}
+\printbibliography[heading=vivid]
+\end{codeblock}
+\GuideText{在 \key{doi} 字段填写标识符，在 \key{url} 字段填写完整网址。
+点击书目中的项目链接\cite{vivid} 可查阅源码。}
+{Store an identifier in \key{doi} and a complete address in \key{url}.
+The project entry \cite{vivid} links to the source files.}

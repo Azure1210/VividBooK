@@ -1,58 +1,100 @@
-\chapter{从圆周运动到矩阵}\label{ch:rotation}
+\guidechapter{旋转与长度}{Rotation and distance}\label{ch:rotation}
+\guidesection{坐标改变了什么}{What changes in a turn?}
+\GuideText{设转盘上的一点从 $P=(3,4)$ 出发。以原点为圆心逆时针旋转角度 $\theta$，
+记新位置为 $P'$。先看转过四分之一圈的情形。}
+{A point on a turntable starts at $P=(3,4)$. After a counterclockwise
+rotation through an angle $\theta$ about the origin, it lands at $P'$.
+Consider a quarter turn first.}
 
-\section{用角度描述位置}\label{sec:position}
-半径为 $r$ 的转盘绕原点转动。设 $t=0$ 时，盘上的标记点落在横轴正半轴上。
-当转速恒定时，用角速度 $\omega$ 就能确定任意时刻的位置。
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=5mm,y=5mm,>=stealth,font=\small]
+  \draw[VividBorder,thin,step=5mm] (-5,-1) grid (5,5);
+  \draw[->,VividMuted] (-6,0)--(6,0) node[right] {$x$};
+  \draw[->,VividMuted] (0,-1)--(0,5.7) node[above] {$y$};
+  \fill[VividPrimary!8!VividBackground] (0,0)--(3,4) arc (53.1301:143.1301:5)--cycle;
+  \draw[VividSecondary,->,thick] (3,4) arc (53.1301:143.1301:5);
+  \draw[VividPrimary,very thick] (0,0)--(3,4) node[right] {$P=(3,4)$};
+  \draw[VividAccent,very thick] (0,0)--(-4,3) node[left] {$P'=(-4,3)$};
+  \draw[VividMuted] (.42,.56)--(-.14,.98)--(-.56,.42);
+  \fill[VividPrimary] (3,4) circle (2pt);
+  \fill[VividAccent] (-4,3) circle (2pt);
+  \node[below right] at (0,0) {$O$};
+  \node at (-.35,2.35) {$\frac{\pi}{2}$};
+\end{tikzpicture}
+\caption{\GuideText{四分之一圈旋转的初始点与终点}{A quarter turn about the origin}}\label{fig:rotation}
+\end{figure}
 
-\begin{definition}[旋转矩阵]\label{def:rotation}
-在平面 $\symbb{R}^2$ 中，把向量逆时针旋转 $\theta$ 的线性变换记作
+\begin{definition}[title={\GuideText{旋转矩阵}{Rotation matrix}},label=def:rotation]
+\GuideText{在平面 $\mathbb{R}^2$ 上定义线性变换}{Define a linear map on $\mathbb{R}^2$ by}
 \begin{equation}\label{eq:rotation}
-  R_\theta =
-  \begin{pmatrix}
-    \cos\theta & -\sin\theta \\
-    \sin\theta &  \cos\theta
+  R_\theta=\begin{pmatrix}
+  \cos\theta & -\sin\theta\\ \sin\theta & \cos\theta
   \end{pmatrix}.
 \end{equation}
 \end{definition}
+\newpage
+\guidesection{长度为什么不变}{Why length is preserved}
+\GuideText{令 $\theta=\pi/2$，式~\eqref{eq:rotation} 将 $(x,y)$ 变为 $(-y,x)$，
+与\autoref{fig:rotation} 一致。}
+{For $\theta=\pi/2$, \eqref{eq:rotation} takes $(x,y)$ to $(-y,x)$,
+as in \autoref{fig:rotation}.}
 
-将初始向量 $\symbf{x}_0=(r,0)^{\mathsf{T}}$ 代入式~\eqref{eq:rotation}，
-可得 $\symbf{x}(t)=R_{\omega t}\symbf{x}_0$。
-
-\section{长度为什么保持不变}
-\begin{theorem}[等距性]\label{thm:norm}
-对任意 $\symbf{x}\in\symbb{R}^2$，有
-$\lVert R_\theta\symbf{x}\rVert_2=\lVert\symbf{x}\rVert_2$。
+\begin{theorem}[title={\GuideText{等距性}{Isometry}},label=thm:norm]
+\GuideText{对任意向量 $\symbf{x}\in\mathbb{R}^2$ 和任意实数 $\theta$，有}
+{For any vector $\symbf{x}\in\mathbb{R}^2$ and real angle $\theta$,}
+\[
+  \lVert R_\theta\symbf{x}\rVert_2=\lVert\symbf{x}\rVert_2 .
+\]
 \end{theorem}
 \begin{proof}
-由\autoref{def:rotation} 可得 $R_\theta^{\mathsf{T}}R_\theta=I_2$。于是
-\[
+\GuideText{由\autoref{def:rotation}，矩阵两列均为单位向量且相互正交，
+即 $R_\theta^{\mathsf T}R_\theta=I_2$。因此}
+{By \autoref{def:rotation}, the two columns are perpendicular unit vectors,
+so $R_\theta^{\mathsf T}R_\theta=I_2$. Hence}
+\begin{align*}
   \lVert R_\theta\symbf{x}\rVert_2^2
-  =\symbf{x}^{\mathsf{T}}R_\theta^{\mathsf{T}}R_\theta\symbf{x}
-  =\symbf{x}^{\mathsf{T}}\symbf{x}.
-\]
-两边取非负平方根即得结论。
+    &=\symbf{x}^{\mathsf T}R_\theta^{\mathsf T}R_\theta\symbf{x}\\
+    &=\symbf{x}^{\mathsf T}\symbf{x}=\lVert\symbf{x}\rVert_2^2 .
+\end{align*}
+\GuideText{两边取非负平方根即得结论。}{Take the nonnegative square root on each side.}
 \end{proof}
 
-\section{从角速度求路程}
-由\autoref{thm:norm} 知道半径保持不变。如果角速度随时间变化，记其为 $\omega(t)$，
-那么从 $t_0$ 到 $t_1$ 的转角和路程分别为
+\begin{corollary}[label=cor:distance]
+\GuideText{由\autoref{thm:norm}，旋转保持差向量的长度，故两点间距不变。}
+{Rotating two points together preserves their separation. Apply \autoref{thm:norm}
+to the difference of their position vectors.}
+\end{corollary}
+
+\subhead{引入时间}{Introduce time}
+\GuideText{设转盘半径为 $r$，角速度为 $\omega(t)$。转角和路程分别为}
+{Let the radius be $r$ and the angular velocity be $\omega(t)$.
+The signed angle and distance travelled are}
 \[
   \Delta\theta=\int_{t_0}^{t_1}\omega(t)\,\mathrm{d}t,\qquad
-  s=r\int_{t_0}^{t_1}|\omega(t)|\,\mathrm{d}t .
+  s=r\int_{t_0}^{t_1}|\omega(t)|\,\mathrm{d}t.
 \]
-\begin{VividBox}[warning][区分转角与路程]
-标记点先前进半圈，再沿原路返回。此时转角为零，路程却等于圆周长。
-\end{VividBox}
+\begin{warningbox}[title={\GuideText{转角可以抵消}{A return trip}}]
+\GuideText{沿圆周先转半圈，再沿原路返回，净转角为零。此时路程等于圆周长 $2\pi r$。}
+{Turn halfway around the circle and retrace the path. The net angle is zero,
+but the point has travelled a full circumference, $2\pi r$.}
+\end{warningbox}
 
-\begin{exercise}\label{ex:speed}
-转盘半径为 \qty{25}{\centi\metre}，角速度恒为
-\qty{4}{\radian\per\second}。标记点在 \qty{3}{\second} 内运动了多远？
-\end{exercise}
-\begin{solution}
-线速度为 $r|\omega|=\qty{1}{\metre\per\second}$，所以路程为 \qty{3}{\metre}。
-\end{solution}
-
-\begin{VividBox}[overview]
-从第~\ref{sec:position} 节的坐标出发，可以计算位置、速度和路程。
-练习~\ref{ex:speed} 只需要半径与角速度的大小，无需指定初始位置。
-\end{VividBox}
+\subhead{把定理和源码放在一起}{Compare the source with its result}
+\GuideText{下面这个例子把定理的星号形式放进演示环境。标题签贴在细边框上，梅花与红心用来区分定义和定理。}
+{The example below places an unnumbered theorem inside a live demonstration. The tab sits on the border. A club marks a definition and a heart marks a theorem.}
+\begin{latexdemo}[line-numbers=false]
+\begin{theorem*}[title={Inverse rotation}]
+  For every $\theta\in\mathbb{R}$,
+  \[
+    R_{\theta}^{-1}=R_{-\theta}=R_{\theta}^{\mathsf T}.
+  \]
+\end{theorem*}
+\end{latexdemo}
+\begin{lemma}[title={\GuideText{旋转的复合}{Composition}}]
+\GuideText{先转 $\alpha$ 再转 $\beta$ 与直接转 $\alpha+\beta$ 得到相同的终点。}
+{Turning through $\alpha$ and then through $\beta$ has the same effect as a single turn through $\alpha+\beta$.}
+\[
+  R_\beta R_\alpha=R_{\alpha+\beta}.
+\]
+\end{lemma}

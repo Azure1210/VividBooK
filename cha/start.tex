@@ -1,0 +1,71 @@
+\guidechapter{VividBook 模板内容介绍}{The VividBook template}\label{ch:start}
+\VividEpigraph{\GuideText{我记得她很容易哭鼻子，记得她喜欢聊以前的事。记得她在信纸上为我写的每个字，却再也没有见过她一次。}
+{I remember how easily she cried, how she loved to talk about the past. I remember every word she wrote to me, but I never saw her again.}}
+{\GuideText{《未闻花名》}{Anohana}}
+\guidesection{模板历史概述}{How the template began}
+\GuideText{2019 年春天，作者读到一份以 \LaTeX{} 排印的《热力学与统计物理导论》。一幅横贯纸面的插画揭开一章，标题落在图上，下面紧接着清晰的公式和正文。那种翻到新章时的感受，成了 VividBook 的起点。}
+{In the spring of 2019, a typeset introduction to thermodynamics and statistical physics caught the author's eye. An illustration filled the top of a page. The chapter title sat on the picture, followed by the text and equations. VividBook grew from that experience of opening a new chapter.}
+
+\GuideText{最初的书稿把 \href{https://github.com/ElegantLaTeX/ElegantBook}{ElegantBook} 的封面与定理环境和 \href{https://www.latextemplates.com/template/the-legrand-orange-book}{The Legrand Orange Book} 的章图与目录结合在一起。2022 年初，模板以 2.1 版发布。后来，分部页有了自己的底图和目录，定理的右下角也多了小小的花色标记。2023 年，项目采用了 VividBook 这个名字。}
+{An early manuscript combined the cover and theorem environments of \href{https://github.com/ElegantLaTeX/ElegantBook}{ElegantBook} with the illustrated headings and contents of \href{https://www.latextemplates.com/template/the-legrand-orange-book}{The Legrand Orange Book}. Version 2.1 appeared in early 2022. Illustrated part pages, local contents and the little card suits on theorems followed. The project took the name VividBook in 2023.}
+
+\GuideText{翻到下一页之前，可以先看看本页的四处细节。它们也可以用在自己的书稿中。}
+{Before turning the page, look at four details you can use in a book of your own.}
+\begin{itemize}
+\item \GuideText{章图从纸张上缘铺到两侧，章名下方的半透明底色让背景仍然可见。}
+{The picture runs to the top and side edges. A translucent strip keeps the artwork visible behind the title.}
+\item \GuideText{两枚红心之间是章首题辞。出处单独靠右，蓝色花线将题辞和第一节分开。}
+{Hearts mark the epigraph. The source sits on the right, above a blue ornamental divider.}
+\item \GuideText{节号前的双菱形与页码两侧的标志相呼应。读者翻页时可以迅速定位。}
+{The paired diamonds beside the section number reappear around the page number.}
+\item \GuideText{引用的颜色和标题不同。点击\autoref{fig:rotation}可以跳到后文的旋转示意图。}
+{Links have their own colour. Follow \autoref{fig:rotation} to the geometric construction later in the book.}
+\end{itemize}
+
+\GuideText{下一页从一份完整的短书稿开始。先排出一个可以点击的定理，再回到这里，为自己的第一章选一幅图。}
+{The next page starts with a short manuscript. Build a theorem with a working link, then return here to choose an illustration for the first chapter.}
+
+\newpage
+\guidesection{从一个可验证的句子开始}{Start with a claim}
+\GuideText{把类文件和同目录的所有 \key{vividbook-*.sty} 放在书稿旁。
+将下面的内容保存为 \key{book.tex}。它包含一个带名字的定理、一条公式和一处可点击的引用。}
+{Place the class and all the \key{vividbook-*.sty} files beside your manuscript.
+Save the following as \key{book.tex}. It contains a named theorem, a formula
+and a link back to the theorem.}
+\input{cha/start-\GuideLanguage}
+\GuideText{声明语言后，章名、定理名和引用前缀自动采用同一套词表。
+建议让标签描述内容。将来即使调换两节的顺序，正文也无需改写章号。}
+{The language option sets the chapter name, theorem heading and reference prefix
+together. Descriptive labels survive changes in chapter order.}
+
+\guidesection{编译与阅读}{Build and inspect}
+\GuideText{从书稿所在目录运行以下命令。输出放在独立目录里，引用或目录发生变化时，
+构建工具会自动再次排版。两条命令任选一条。}
+{Run either command from the manuscript directory. Separate output directories
+keep the engines' auxiliary files apart. The build tool repeats the typesetting
+pass when a reference or contents entry changes.}
+\begin{terminal}
+latexmk -xelatex -no-shell-escape -outdir=build/xe book.tex
+latexmk -lualatex -no-shell-escape -outdir=build/lua book.tex
+\end{terminal}
+
+\subhead{逐项核对}{What to look for}
+\begin{enumerate}
+\item \GuideText{检查 PDF 中的中文、根号和数字。字形缺失时，先查最后一遍日志中的字体名。}
+{Inspect the Chinese text, radical and numerals. For a missing glyph, check the font named in the final log.}
+\item \GuideText{点击自动引用。跳转目标应是定理的第一行。}
+{Click the automatic reference. It should lead to the first line of the theorem.}
+\item \GuideText{增加一节后重新编译，观察目录和页码。使用文献时，检查同名的 Biber 日志。}
+{Insert a section and rebuild. Check the page numbers. A book with references also has a Biber log.}
+\end{enumerate}
+\begin{successbox}[title={\GuideText{在当前仓库试排}{Build this guide}}]
+\GuideText{运行 \key{make xe} 编译两种语言，用 \key{make preview} 跳过封面及篇章插画。
+根目录的同名 PDF 保存着项目原版，请保留输出目录。}
+{Run \key{make xe} for both editions or \key{make preview} for a draft without
+the jacket and chapter art. Keep the output directory to preserve the original
+PDF in the project root.}
+\end{successbox}
+\GuideText{整书的导言区集中在入口文件和 \key{cha/book.tex} 中。
+以 \cmd{input} 拆分章节，能让书稿、示例和测试共用一份源文件。}
+{The entry file and \key{cha/book.tex} share the preamble. With \cmd{input},
+each chapter can serve as a manuscript, a working example and a test.}
