@@ -25,6 +25,7 @@
 \bool_new:N \l__vivid_code_bool
 \bool_new:N \l__vivid_answers_bool
 \str_new:N \l__vivid_theme_str
+\str_new:N \l__vivid_box_theme_str
 
 \DeclareKeys [ vividbook ]
   {
@@ -65,7 +66,10 @@
     answers .bool_set:N = \l__vivid_answers_bool , answers .initial:n = true ,
     theme .choices:nn = { classic, azure, emerald, violet, amber, monochrome, minimal }
       { \str_set_eq:NN \l__vivid_theme_str \l_keys_choice_str } ,
-    theme .initial:n = classic
+    theme .initial:n = classic ,
+    box-theme .choices:nn = { auto, classic, modern, textbook, ornate, minimal }
+      { \str_set_eq:NN \l__vivid_box_theme_str \l_keys_choice_str } ,
+    box-theme .initial:n = auto
   }
 \msg_new:nnn { vividbook } { unknown-key }
   { Unknown~VividBook~key~'#1'.~See~the~7.0~key~table~in~README.md. }

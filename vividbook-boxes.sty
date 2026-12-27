@@ -51,12 +51,13 @@
     borderline~horizontal={\vivid_dim:n{rule}}{\vivid_dim:n{stripe}}{VividBoxColor!40!VividBackground},
     halign~title=center,top=\vivid_dim:n{padding},bottom=\vivid_dim:n{padding}
   },
-  vivid/panel/.style={vivid/base,vivid/\l__vivid_box_style_str,code={\__vivid_watermark:}}
+  vivid/panel/.style={
+    vivid/base,coltitle=VividBoxInk,vivid/\l__vivid_box_style_str,code={\__vivid_watermark:}
+  }
 }
 
-% Tabs are the heading of the statement itself. The repeated artwork only
-% draws the final suit or corner and never sees a counter or a label.
-\tl_new:N \l__vivid_suit_tl
+% The repeated artwork only draws the final suit or corner. It never sees
+% a counter, a label or the title itself.
 \cs_new_protected:Npn \__vivid_suit:
   {
     \bool_if:NT \l__vivid_box_icon_bool
@@ -69,16 +70,26 @@
       ([xshift=-.10\linewidth,yshift=\vivid_dim:n{corner-mark}]frame.south~east);
   }
 \tcbset{
+  vivid/raised/.style={
+    top=-\vivid_dim:n{tab-overlap},
+    enlarge~top~initially~by=\vivid_dim:n{tab-overlap},
+    pad~after~break=\vivid_dim:n{padding}
+  },
+  vivid/statement/.code={
+    \str_case:Vn \l__vivid_box_style_str {
+      {tab}{\tcbset{vivid/raised}}
+      {ribbon}{\tcbset{vivid/raised}}
+      {corner}{\tcbset{top=0pt}}
+      {floral}{\tcbset{top=4pt}}
+    }
+  },
   vivid/tab/.style={
     colback=VividBoxColor!5!VividBackground,
     borderline={\vivid_dim:n{rule}}{0pt}{VividBoxColor},
-    top=-\vivid_dim:n{tab-overlap},
-    enlarge~top~initially~by=\vivid_dim:n{tab-overlap},
-    pad~after~break=\vivid_dim:n{padding},
     finish~unbroken~and~last=\__vivid_suit:
   },
   vivid/corner/.style={
-    sharp~corners,colback=VividSurface,top=0pt,
+    sharp~corners,colback=VividSurface,
     shadow={2pt}{-2pt}{0pt}{VividText!9!VividBackground},
     finish~unbroken~and~last=\__vivid_corner:
   },
@@ -139,8 +150,12 @@
   },
   vivid/ribbon/.style={
     borderline={\vivid_dim:n{rule}}{0pt}{VividBoxColor},
-    coltitle=VividBackground,colback=VividSurface,
+    coltitle=VividTabText,colback=VividSurface
+  },
+  vivid/ribbon~title/.style={
     before~title=,after~title=,
+    % The title extends half a line into the frame; keep a clear gap below it.
+    top=\dim_eval:n{.5\baselineskip+.55\vivid_dim:n{padding}},
     attach~boxed~title~to~top~left={xshift=-.5\vivid_dim:n{tab-inset},yshift=-.5\baselineskip},
     boxed~title~style={sharp~corners,colback=VividBoxColor,boxrule=0pt,
       boxsep=3pt,underlay={
@@ -179,6 +194,14 @@
   }
 \box_new:N \l__vivid_tag_box
 \dim_new:N \l__vivid_tag_width_dim
+\cs_new_protected:Npn \__vivid_fit_title:n #1
+  {
+    \hbox_set:Nn \l__vivid_tag_box {#1}
+    \dim_set:Nn \l__vivid_tag_width_dim {\linewidth-3\vivid_dim:n{tab-pad}}
+    \dim_compare:nNnTF {\box_wd:N\l__vivid_tag_box} > {\l__vivid_tag_width_dim}
+      { \parbox{\l__vivid_tag_width_dim}{\raggedright\hbox_unpack_drop:N\l__vivid_tag_box\par} }
+      { \box_use_drop:N\l__vivid_tag_box }
+  }
 \cs_new_protected:Npn \vivid_tag:nn #1#2
   {
     \group_begin:
@@ -186,23 +209,43 @@
       \colorbox{VividBoxColor}{
         \hspace*{.65\vivid_dim:n{tab-pad}}
         \normalfont\vivid_type:n{box}\color{#1}
-        \hbox_set:Nn \l__vivid_tag_box {\strut #2\strut}
-        \dim_set:Nn \l__vivid_tag_width_dim {\linewidth-3\vivid_dim:n{tab-pad}}
-        \dim_compare:nNnTF {\box_wd:N\l__vivid_tag_box} > {\l__vivid_tag_width_dim}
-          { \parbox{\l__vivid_tag_width_dim}{\raggedright\hbox_unpack_drop:N\l__vivid_tag_box\par} }
-          { \box_use_drop:N\l__vivid_tag_box }
+        \__vivid_fit_title:n {\strut #2\strut}
         \hspace*{.65\vivid_dim:n{tab-pad}}
       }
     \group_end:
+  }
+% These headings live in the upper material. The fold belongs to the tag
+% itself, so neither a split nor a repeated frame overlay can redraw it.
+\cs_new_protected:Npn \vivid_panel_heading:n #1
+  {
+    \str_case:VnF \l__vivid_box_style_str
+      {
+        {tab}{
+          \hspace*{\dim_eval:n{\vivid_dim:n{tab-inset}-\vivid_dim:n{padding}}}
+          \vivid_tag:nn{VividTabText}{#1}}
+        {corner}{
+          \hspace*{-\vivid_dim:n{padding}}
+          \vivid_tag:nn{VividTabText}{#1}}
+        {floral}{
+          \hspace*{\dim_eval:n{4pt-\vivid_dim:n{padding}}}
+          \vivid_tag:nn{VividTabText}{#1}}
+        {ribbon}{
+          \hspace*{\dim_eval:n{-\vivid_dim:n{padding}-.5\vivid_dim:n{tab-inset}}}
+          \tikz[baseline=(tag.base)]{
+            \node[inner~sep=0pt,outer~sep=0pt] (tag) {\vivid_tag:nn{VividTabText}{#1}};
+            \fill[VividBoxColor!70!VividText] (tag.south~west)
+              -- ++(.5\vivid_dim:n{tab-inset},0pt) -- ++(0pt,-.5\vivid_dim:n{tab-inset}) -- cycle;
+          }}
+      }
+      % Leave room for amsthm's trailing head separation on the same line.
+      { \hspace*{1em}\parbox{\dim_eval:n{\linewidth-2em}}{\centering #1\par} }
   }
 \cs_new_protected:Npn \__vivid_callout_title:n #1
   {
     \str_case:VnF \l__vivid_box_style_str
       {
-        {floral}{\vivid_tag:nn{VividBackground}{\l__vivid_box_title_tl}}
-        {ribbon}{\l__vivid_box_title_tl}
-        {tab}{\vivid_tag:nn{VividBackground}{\l__vivid_box_title_tl}}
-        {corner}{\vivid_tag:nn{VividBackground}{\l__vivid_box_title_tl}}
+        {floral}{\vivid_tag:nn{VividTabText}{\l__vivid_box_title_tl}}
+        {ribbon}{\__vivid_fit_title:n{\l__vivid_box_title_tl}}
       }
       {\__vivid_icon:n{#1}\l__vivid_box_title_tl}
   }
@@ -230,29 +273,27 @@
         \enspace
       }
   }
-\cs_new_protected:Npn \__vivid_callout:nnnn #1#2#3#4
+\cs_new_protected:Npn \vivid_callout_begin:n #1
   {
-    \NewDocumentEnvironment{#1}{O{}}
+    \tl_if_blank:VTF \l__vivid_box_title_tl
+      { \begin{tcolorbox}[vivid/panel] }
       {
-        \vivid_frame_setup:nnn{\vivid_text:n{#2}}{#3}{#4}
-        \tl_set:Nn \l__vivid_suit_tl {\spadesuit}
-        \bool_if:NT \l__vivid_classic_bool
-          {\str_if_eq:nnT{#2}{decorative}{\keys_set:nn{vividbook/frame}{style=floral,color=VividPlum}}}
-        \keys_set:nn{vividbook/frame}{##1}
-        \tl_if_blank:VTF \l__vivid_box_title_tl
-          { \begin{tcolorbox}[vivid/panel] }
-          { \begin{tcolorbox}[vivid/panel,title={\__vivid_callout_title:n{#2}}] }
+        \str_case:VnTF \l__vivid_box_style_str { {tab}{} {corner}{} }
+          {
+            \begin{tcolorbox}[vivid/panel,vivid/statement]
+            \noindent\vivid_panel_heading:n{\l__vivid_box_title_tl}\par\nobreak\smallskip
+            \noindent\ignorespaces
+          }
+          {
+            \str_if_eq:VnTF \l__vivid_box_style_str {ribbon}
+              { \begin{tcolorbox}[vivid/panel,vivid/ribbon~title,title={\__vivid_callout_title:n{#1}}] }
+              { \begin{tcolorbox}[vivid/panel,title={\__vivid_callout_title:n{#1}}] }
+          }
       }
-      { \end{tcolorbox} }
   }
 \bool_if:NT \l__vivid_boxes_bool
   {
     \NewDocumentCommand \VividLabel {O{squares}m}
       {\__vivid_label_icon:n{#1}\enspace\textcolor{VividAccent}{\underline{\textcolor{VividText}{#2}}}}
-    \__vivid_callout:nnnn{infobox}{information}{band}{VividInformation}
-    \__vivid_callout:nnnn{successbox}{success}{band}{VividSuccess}
-    \__vivid_callout:nnnn{warningbox}{warning}{band}{VividWarning}
-    \__vivid_callout:nnnn{dangerbox}{danger}{band}{VividDanger}
-    \__vivid_callout:nnnn{decorativebox}{decorative}{ornamental}{VividSecondary}
   }
 \endinput

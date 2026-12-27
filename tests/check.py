@@ -17,6 +17,7 @@ JOBS = {
     "custom": ("en", 176, "TeXGyrePagellaMath"),
     "regression": ("en", 148, "LatinModernMath"),
     "teaching": ("zh-CN", 148, "TeXGyreTermesMath"),
+    "boxthemes": ("zh-CN", 210, "TeXGyreTermesMath"),
     "layout": ("en", 162, "LibertinusMath"),
     "source": ("en", 148, "LibertinusMath"),
     "covers": ("zh-CN", 148, "TeXGyreTermesMath"),
@@ -78,6 +79,11 @@ def check_links(reader, base):
         require({"section.1.1", "vividdefinition.1.1", "equation.1.1"} <= links, links)
     if base.name == "regression":
         require({"part.1", "chapter.1", "vividtheorem.1.1.1", "vividlemma.A.1.1"} <= links, links)
+    if base.name == "boxthemes":
+        for n, physical in enumerate((6, 7, 8), 1):
+            target = f"vividtheorem.7.{n}"
+            require(target in links, (base, target))
+            require(reader.get_destination_page_number(destinations[target]) == physical, (base, target))
     if base.name in BOOKS:
         require("https://doi.org/10.1108/CFRI-06-2017-0156" in urls, urls)
         require("https://github.com/Azure1210/VividBooK" in urls, urls)
@@ -133,6 +139,11 @@ def check_labels(base):
         require(labels["thm:finish"][:2] == ("1.1", "2"), labels)
         require(labels["lem:new"][0] == "1.2" and labels["def:new"][0] == "1.3", labels)
         require(labels["proof:new"][0] == "1.4" and labels["prop:new"][0] == "2.1", labels)
+    if base.name == "boxthemes":
+        for key, number, page in (("start", 1, 7), ("end", 1, 8), ("next", 2, 8),
+                                  ("stars", 3, 9), ("stars-end", 3, 10)):
+            expected = (f"7.{number}", str(page), f"vividtheorem.7.{number}")
+            require(labels[f"thm:{key}"] == expected, (base, labels))
     if base.name in BOOKS:
         require(labels["ch:rotation"][2] == "chapter.4", labels)
         require(labels["ch:program"][2] == "chapter.6", labels)
@@ -194,6 +205,16 @@ def check_pdf(base):
         require("SectionA.1" in pages[16], pdf)
     if base.name == "teaching":
         require(all(t in text for t in ("盒内脚注", "嵌套", "见第1章", "引理1.2", "证明1.4", "命题2.1")), pdf)
+    if base.name == "boxthemes":
+        require(len(pages) == 10 and "FontAwesome" not in fonts, pdf)
+        for n, name in enumerate(("经典彩签", "现代卡片", "教辅讲义", "典雅花饰", "学术极简"), 1):
+            expected = (name, f"定理{n}.1", f"定义{n}.1", f"例题{n}.1", f"练习{n}.1",
+                        "首尾两项之和", "笔记", "小结", "提示", "注意", "再想一步")
+            require(all(t in pages[n - 1] for t in expected), (pdf, n))
+        for heading in ("从有限等差数列", "相邻两项之差", "连续奇数的和"):
+            require(text.count(heading) == 1, (pdf, heading))
+        require("回看定理7.1" in pages[7] and "再看定理7.2" in pages[7], pdf)
+        require("由定理7.3" in pages[9], pdf)
     if base.name == "covers":
         require(len(pages) == 5 and all("出版工作室" in p for p in pages[:3]), pdf)
         require(pages[3] == "简明版", pdf)
@@ -226,6 +247,9 @@ def check_errors():
         "old": ("xelatex", "lang=cn", "", "Unknown VividBook key 'lang'"),
         "enum": ("xelatex", "language=fr", "", "vividbook/language"),
         "theme": ("xelatex", "theme=ultra", "", "vividbook/theme"),
+        "box-theme": ("xelatex", "box-theme=azure", "", "vividbook/box-theme"),
+        "box-role": ("xelatex", "", r"\VividSetup{box-style={theorem=tab}}", "vividbook/box-style/theorem"),
+        "box-style": ("xelatex", "", r"\VividSetup{box-style={statement=bogus}}", "vividbook/box-style/statement"),
         "binding": ("xelatex", "", r"\VividSetup{layout={binding=-5mm}}", "Invalid page geometry"),
         "art": ("xelatex", "", r"\VividSetup{design={chapter-height=.95}}", "Invalid illustration height"),
         "language": ("xelatex", "code", r"\begin{document}\begin{codeblock}[language=unknown]", "vividbook/source/language"),

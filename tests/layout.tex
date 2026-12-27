@@ -12,8 +12,11 @@
 \part{The geometry of motion}
 \chapter{The first chapter with a deliberately long title that must also fit the running head}
 \section{A long section heading that wraps in the local contents and in the main table of contents}
-\begin{theorem}[title=Plain,label=thm:plain]Text only. $x^2=1$.\end{theorem}
-\autoref{thm:plain}. 中文排版。
+% Neither a preset, a role override nor framed=true can load graphics here.
+{\VividSetup{box-theme=ornate,box-style={statement=stars,callout=ribbon}}
+\IfPackageLoadedT{tcolorbox}{\errmessage{Unexpected tcolorbox dependency}}
+\begin{theorem}[title=Plain,label=thm:plain,framed=true]Text only. $x^2=1$.\end{theorem}
+\begin{infobox}[title={}]\autoref{thm:plain}. 中文排版。\end{infobox}}
 \ExplSyntaxOn
 \int_step_inline:nn{26}
   {

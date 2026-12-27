@@ -68,10 +68,10 @@ spacing, icon scale and title weight. Each symbol remains distinct in print.}
 Reflect the two coordinate axes in the line $y=x$ and examine their orientation.}
 \end{decorativebox}
 \begin{note}
-\GuideText{省略标题用 \key{title=\{\}}，用
-\key{color=VividSecondary} 设置框色。}
-{Use \key{title=\{\}} for a panel without a heading. Override its colour locally
-with \key{color=VividSecondary}.}
+\GuideText{整书建议通过 \key{box-theme} 统一盒子外观，按角色微调用 \key{box-style}；
+单条需特例时再用 \key{style=...}、\key{title=\{\}} 或 \key{color=VividSecondary}。}
+{Prefer \key{box-theme} for a book-wide look and \key{box-style} for role defaults;
+reserve \key{style=...}, \key{title=\{\}} and \key{color=VividSecondary} for single overrides.}
 \end{note}
 
 \subhead{让装饰标出学习步骤}{Mark the stages of a lesson}

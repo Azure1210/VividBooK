@@ -30,6 +30,23 @@ latexmk -lualatex -no-shell-escape -outdir=build/lua book.tex
 
 [中文最小书稿](examples/minimal-zh.tex)与[英文最小书稿](examples/minimal-en.tex)还演示了文献引用。使用文献时，安装与 biblatex 匹配的 Biber。中文手册使用 biblatex-gb7714-2015。排版引擎不执行外部命令。普通源码按字面显示，只有明确使用 latexdemo 才会执行其中的 LaTeX。
 
+## 统一切换盒子主题
+
+先用 `box-theme` 为全书的 19 种教学环境和 5 种提示、装饰框选一套外观。写讲义可用 `textbook`，定理带折角飘带，练习与解答之间用虚线分隔。另有经典彩签 `classic`、现代卡片 `modern`、典雅花饰 `ornate` 和学术极简 `minimal`。
+
+~~~tex
+\documentclass[theme=azure,box-theme=textbook]{vividbook}
+\begin{document}
+\chapter{数列}
+\begin{theorem}[title=求和]前 $n$ 个奇数的和为 $n^2$。\end{theorem}
+{\VividSetup{box-theme=ornate}
+ \begin{example}前三个奇数的和是 $1+3+5=9$。\end{example}}
+\begin{exercise}求前五个奇数的和。\begin{solution}答案是 $25$。\end{solution}\end{exercise}
+\end{document}
+~~~
+
+省略 `box-theme` 时使用 `auto`。当前配色 `classic`、`minimal` 分别配同名盒子主题，其余配色配 `modern`。显式选择后，换配色会保留框型。盒子主题本身不加载经典页式或 FontAwesome。需要统一调整某一类时，用 `\VividSetup{box-style={statement=ribbon,callout=outline}}`，单条环境中的 `[style=...]` 优先。详见[主题对照表](docs/api.md#盒子主题与角色覆盖)和[跨页试样](tests/boxthemes.tex)。
+
 ## 使用原版插画
 
 仓库中的两本手册都选用 `theme=classic` 和 A4。下面的设置依次使用原版封面、Logo、书房分部背景与第一章横幅。将它们放在前例的导言区，在 `\begin{document}` 之后调用 `\maketitle`、`\mainmatter` 和 `\part{模板介绍}`。其他六套主题仍可从类选项中选择。

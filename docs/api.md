@@ -6,7 +6,7 @@
 
 ~~~tex
 \documentclass[language=zh,paper=b5,twoside,openright,
-  theme=classic,theorems=chapter,counters=shared,
+  theme=classic,box-theme=auto,theorems=chapter,counters=shared,
   boxes,units,code,bibliography=gb7714]{vividbook}
 ~~~
 
@@ -20,13 +20,14 @@
 | `openright` | `false` | 双面排版时让章与分部从右页开始 |
 | `mode` | `final` | `draft` 省略封面图、标志、分部图和章图。作者直接排印的图形保留 |
 | `theme` | `classic` | `classic` 原版图文排版，另有 `azure`、`emerald`、`violet`、`amber`、`monochrome`、`minimal` |
+| `box-theme` | `auto` | 教学、提示与装饰框的外观。可指定 `classic`、`modern`、`textbook`、`ornate`、`minimal`，见[对照表](#盒子主题与角色覆盖) |
 | `font` | `auto` | `termes`、`libertinus`、`modern`、`custom`。自动按中英文选前两项 |
 | `cjk-font` | `auto` | 优先 `yinshui`，其次为本地可用的 `fandol`。也可指定 `custom` |
 | `math-font` | `auto` | 与西文字体同名的独立预设。西文用 `custom` 时自动选择 Latin Modern Math |
 | `theorems` | `chapter` | `chapter` 按章重新编号，`section` 按节重新编号，`none` 关闭 19 个教学环境 |
 | `counters` | `independent` | 各类独立计数，或 `shared` 共享递增序列。两种方式都保留各自的引用名称 |
 | `answers` | `true` | 设为 `false` 隐藏 `solution` 与 `solution*` 的全部内容 |
-| `boxes` | `true` | 启用提示框及教学环境的默认框饰。关闭时教学环境仍可用纯文本样式 |
+| `boxes` | `true` | 仅加载时设置。关闭时教学、提示和装饰环境均保留为无框文字 |
 | `code` | `false` | 加载 fvextra 及共享 tcolorbox 窗口。可与 `boxes=false` 同用 |
 | `units` | `false` | 加载 siunitx，支持 `\qty{3}{\metre}`、`\unit{\second}` 等 |
 | `bibliography` | `none` | `numeric`、`authoryear`、`gb7714` 使用 biblatex 与 Biber |
@@ -88,6 +89,48 @@
 
 ## 4. 数学与教学环境
 
+### 盒子主题与角色覆盖
+
+**先选一套盒子主题**。在类选项中写 `\documentclass[theme=azure,box-theme=textbook]{vividbook}`，或在导言区写 `\VividSetup{box-theme=textbook}`，即可让全书采用教辅讲义样式。正文中也能切换，花括号限定影响范围。参见[同一节课的五种排法](../tests/boxthemes.tex)。
+
+默认 `box-theme=auto` 在每个环境开始时读取当前配色。配色 `classic` 和 `minimal` 分别选用同名盒子主题，`azure`、`emerald`、`violet`、`amber`、`monochrome` 选用 `modern`。指定具体盒子主题后，换配色会保留所选框型。改回 `box-theme=auto` 可重新跟随配色。
+
+表内的主色、辅助色、强调色和弱色分别为 `VividPrimary`、`VividSecondary`、`VividAccent`、`VividMuted`。同一角色下有不同预设的环境分行列出。
+
+| 角色及环境 | `classic` 经典彩签 | `modern` 现代卡片 | `textbook` 教辅讲义 | `ornate` 典雅花饰 | `minimal` 学术极简 |
+|---|---|---|---|---|---|
+| `statement` 核心陈述 | `tab` 多色花签 | `band` 主色 | `ribbon` 主色 | `floral` 主色 | `ruled` 主色 |
+| `definition` 角色的同名环境 | `tab` 薄荷绿、梅花 | `quiet` 辅助色 | `tab` 辅助色，无花色 | `floral` 辅助色 | `ruled` 辅助色 |
+| `definition` 中的 `assumption`、`property` | `corner` 强调色、天蓝 | `quiet` 辅助色 | `corner` 辅助色 | `ornamental` 辅助色 | `ruled` 辅助色 |
+| `example` 例题 | `corner` 辅助色 | `outline` 强调色 | `corner` 辅助色 | `ribbon` 强调色 | `ruled` 强调色 |
+| `practice` 练习与问题 | `practice` 靛蓝 | `outline` 强调色 | `practice` 主色 | `outline` 辅助色 | `ruled` 强调色 |
+| `commentary` 中的 `remark`、`note` | `marginal` 粉色 | 无框，弱色 | `marginal` 辅助色 | `marginal` 弱色 | 无框，弱色 |
+| `commentary` 中的 `introduction`、`conclusion`、`summary` | `marginal` 粉色 | `quiet` 辅助色 | `marginal` 辅助色 | `ornamental` 辅助色 | `ruled` 辅助色 |
+| `proof`、`solution` 手动加框时 | `quiet` | `quiet` | `quiet` | `quiet` | `ruled` |
+| `callout` 四种提示框 | `band` | `band` | `band` | `outline` | `ruled` |
+| `decorative` 装饰框 | `floral` 紫色 | `ornamental` 辅助色 | `ribbon` 强调色 | `stars` 主色 | `ruled` 辅助色 |
+
+- `statement` 包含 `theorem`、`lemma`、`proposition`、`corollary`、`axiom`、`postulate`。经典彩签依次取 `VividAccent`、`VividGold`、`VividIndigo`、`VividPink`、`VividSky`、`VividPlum`。定理配红心，其余五类配黑桃。`definition` 取 `VividMint`。颜色名称随[配色角色](design.md#配色与字体)解析。
+- `example` 对应同名环境，`practice` 包含 `exercise` 和 `problem`。`callout` 包含 `infobox`、`successbox`、`warningbox`、`dangerbox`，各自保留语义色。`decorative` 对应 `decorativebox`。
+- `minimal` 默认关闭图标，仍可用 `[style=band,icon=true]` 为某个提示框恢复图标。`proof` 和 `solution` 在五套主题中默认均无框，保留证毕符号。它们没有独立的 `box-style` 键，单条可用 `[framed=true]` 或 `[framed=true,style=outline]`。
+
+需要微调时，通过 `\VividSetup` 设置 `box-style`。**单环境 `[style=...]` > `box-style` 角色覆盖 > `box-theme` 主题预设**。每次只更新列出的角色。切换主题时，已指定的角色样式继续生效，颜色和图标默认值随新主题调整。给 `commentary` 指定样式也会给无框的批注加框。单条仍可用 `framed=false` 取消。
+
+~~~tex
+\VividSetup{box-theme=modern,box-style={statement=ribbon,practice=practice}}
+\begin{theorem}全书的核心陈述使用飘带。\end{theorem}
+{\VividSetup{box-theme=ornate,box-style={statement=auto}}
+ \begin{lemma}组内恢复花饰主题的标题签。\end{lemma}
+ \begin{theorem}[style=outline]仅此条改为轮廓框。\end{theorem}}
+\begin{lemma}组外恢复飘带。\end{lemma}
+~~~
+
+每个角色都接受 `auto` 或 12 种[样式](#5-提示与装饰)之一，包括 `band`、`quiet`、`outline`、`ruled`、`ornamental`、`tab`、`corner`、`practice`、`marginal`、`floral`、`stars`、`ribbon`。`auto` 清除该角色的覆盖，恢复当前盒子主题对各环境的预设。单环境的 `style` 仅接受样式名。
+
+若类选项为 `boxes=false`，教学、提示和装饰框都退回纯文本，仍保留标题、编号和引用，单条 `framed=true` 也不会启用框饰。
+
+### 编号、引用与解答
+
 ~~~tex
 \begin{theorem}[title={勾股定理},label={thm:pythagoras}]
   在直角三角形中，若斜边长为 $c$，则 $a^2+b^2=c^2$。
@@ -98,7 +141,7 @@
 参见\autoref{thm:pythagoras}。
 ~~~
 
-| 经典主题的默认样式 | 环境 | 自动编号 |
+| 经典彩签的默认样式 | 环境 | 自动编号 |
 |---|---|---|
 | 珊瑚红签与红心、薄荷绿签与梅花 | `theorem`、`definition` | 是 |
 | 彩色标题签与黑桃图案 | `lemma`、`corollary`、`proposition`、`axiom`、`postulate` | 是 |
@@ -115,15 +158,15 @@
  \begin{solution}结果为 $I_2$。\end{solution}}
 ~~~
 
-在经典练习框内嵌入 `solution`，题目与解答之间自动排一条虚线。隐藏的解答不会执行正文或推进编号，证明仍可见。`solution` 先读取完整正文，不在其中放逐字代码。`proof` 与可见的 `solution` 使用 amsthm 证毕符号，可在末行公式使用 `\qedhere`。跨页时把长内容交给外框。内框应能完整放入一页。支持普通段落、行间公式、列表和短脚注。框内脚注随该框末段排印，浮动图表放在框外。
+在 `practice` 样式的练习框内嵌入 `solution`，题目与解答之间自动排一条虚线。`classic` 和 `textbook` 的练习与问题默认采用此样式。隐藏的解答不会执行正文或推进编号，证明仍可见。`solution` 先读取完整正文，不在其中放逐字代码。`proof` 与可见的 `solution` 使用 amsthm 证毕符号，可在末行公式使用 `\qedhere`。跨页时把长内容交给外框。内框应能完整放入一页。支持普通段落、行间公式、列表和短脚注。框内脚注随该框末段排印，浮动图表放在框外。
 
 ## 5. 提示与装饰
 
 ~~~tex
-\begin{warningbox}[title={角度单位},style=band]
+\begin{warningbox}[title={角度单位}]
   三角函数的输入采用弧度。
 \end{warningbox}
-\begin{decorativebox}[style=ornamental,color=VividSecondary]
+\begin{decorativebox}[title={想一想}]
   两点一起转动，距离是否会变？
 \end{decorativebox}
 ~~~
@@ -134,14 +177,14 @@
 | `successbox` | success | 对勾 |
 | `warningbox` | warning | 三角 |
 | `dangerbox` | danger | 叉号 |
-| `decorativebox` | 经典用 VividPlum，其他用 secondary | 经典用双线标题签，其他用菱形 |
+| `decorativebox` | 按[盒子主题](#盒子主题与角色覆盖)选色 | 花饰标题签、飘带或居中菱形等 |
 
-提示框的 `title` 替换默认标题。设 `title={}` 略去标题，`icon=false` 略去图标。提示框与教学环境共用 `style`、`color`、`breakable`。样式可取 `band` 侧线、`quiet` 浅底、`outline` 轮廓、`ruled` 上下线、`ornamental` 双线与居中提示标题。`color` 接受 xcolor 颜色名或混色表达式。`breakable=false` 只适合整块放得下的内容。
+提示框的 `title` 替换默认标题。设 `title={}` 略去标题，`icon=false` 略去图标。提示框与教学环境共用 `style`、`color`、`icon`、`watermark`、`framed` 和 `breakable`。局部键优先于主题预设。样式可取 `band` 侧线、`quiet` 浅底、`outline` 轮廓、`ruled` 上下线、`ornamental` 双线与居中提示标题。`color` 接受 xcolor 颜色名或混色表达式。`breakable=false` 只适合整块放得下的内容。
 
-### 经典装饰
+### 标题签与装饰
 
 - 教学环境选 `style=tab` 可使用浮动标题签和末段花色。`corner` 使用左上角签与下方色块，`practice` 使用细边练习框，`marginal` 使用批注侧线。
-- `decorativebox` 可选 `floral` 双线点边框、`stars` 四角星花框或 `ribbon` 折角飘带。`watermark=figure/keli.png` 添加淡色水印。草稿略去水印。`stars` 的续页仅保留侧边，首尾花饰分段绘制。
+- 教学和装饰环境都可选 `floral` 双线点边框、`stars` 四角星花框或 `ribbon` 折角飘带。`stars` 和 `ornamental` 居中排印标题。`watermark=figure/keli.png` 添加淡色水印。草稿略去水印。`stars` 的续页仅保留侧边，首尾花饰分段绘制。
 - 启用 `boxes` 后，`\VividLabel{标题}`、`\VividLabel[stars]{标题}`、`\VividLabel[bars]{标题}` 分别使用重叠方块、双星和三横线标识。见[教学章节](../cha/teaching.tex)。
 
 ## 6. 源码与演示
@@ -187,7 +230,7 @@ latexmk -xelatex -no-shell-escape book.tex
 \colorlet{VividAccent}{VividPrimary!70!VividText}
 ~~~
 
-类选项 `theme=classic` 选择经典版式、字号和装饰。正文中的 `\VividSetup{theme=...}` 只替换配色，继续使用加载时的版式。手动覆盖角色色可在选好主题后使用 `\colorlet` 或 `\definecolor`。切换到另一主题会重置整套颜色。`design` 接受以下键。
+类选项 `theme=classic` 选择经典版式、字号和装饰。正文中的 `\VividSetup{theme=...}` 切换配色，继续使用加载时的页式和字号。使用 `box-theme=auto` 时，盒子主题也跟随配色。手动覆盖角色色可在选好主题后使用 `\colorlet` 或 `\definecolor`。切换到另一主题会重置整套颜色。`design` 接受以下键。
 
 | 类别 | 键 |
 |---|---|

@@ -24,37 +24,52 @@
 A star or \key{numbered=false} omits the number. Choose \key{theorems=section}
 to restart each section, or \key{counters=shared} for a common sequence.}
 
-\begin{codeblock}[language=latex,title={\GuideText{局部样式与标签}{Local style and label}}]
-\begin{lemma}[title={Symmetry},label=lem:sym,style=ruled]
+\begin{codeblock}[language=latex,title={\GuideText{按主题选框与局部标签}{Box themes and local labels}}]
+\VividSetup{box-theme=textbook,box-style={callout=outline}}
+\begin{lemma}[title={Symmetry},label=lem:sym]
   $R_\theta^{-1}=R_{-\theta}$.
 \end{lemma}
 \autoref{lem:sym}
 \end{codeblock}
-\GuideText{经典标题签用 \key{tab}，角标用 \key{corner}，练习用 \key{practice}，双线花框用 \key{floral}。编号陈述可以用 \key{label} 键，
-也可以把 \cmd{label} 放在环境开头。}
-{Use \key{tab} for a raised title, \key{corner} for a corner tab, \key{practice} for exercises and \key{floral} for a double rule. Supply a \key{label} key for a numbered statement or
-put \cmd{label} at the start of the environment.}
+\GuideText{日常写作只需选定 \key{box-theme}，无需逐个指定 \key{style}；单条例外仍支持
+\key{tab}、\key{corner}、\key{practice}、\key{ribbon}、\key{floral}、\key{stars} 等样式。
+编号陈述可用 \key{label} 键，也可在开头写 \cmd{label}。}
+{Pick a \key{box-theme} once instead of styling every environment; single-box overrides still accept \key{tab}, \key{corner}, \key{practice}, \key{ribbon}, \key{floral} or \key{stars}. Supply a \key{label} key or put \cmd{label} at the start of a numbered statement.}
 
 \newpage
 \guidesection{按需加载与自定义}{Load only what you need}
+\GuideText{五套盒子主题将 12 种底层样式按使用场景归类，可与任意配色自由组合。}
+{Five box themes group the twelve frame styles by reading context and pair freely with any palette.}
+
+\begin{guidetable}{@{}p{.17\linewidth} Y@{}}
+\toprule
+\GuideText{盒子主题}{Box theme}&\GuideText{默认造型与适用场景}{Default frames and typical use}\\\midrule
+\guidepair{classic}{\GuideText{多色花签、角标例题、练习框与双线花框；保留原版插画书气质}{Multi-colour suit tabs, corner examples, practice boxes and floral frames}}
+\guidepair{modern}{\GuideText{侧线色带、浅底定义与圆角轮廓框；清爽克制，适合技术书与电子讲义}{Accent bands, quiet definitions and crisp outlines for technical manuals}}
+\guidepair{textbook}{\GuideText{折角飘带定理、无花色定义签与虚线解答练习框；突出讲义教学节奏}{Ribbon theorems, plain definition tabs and dashed-solution practice boxes}}
+\guidepair{ornate}{\GuideText{点双线花框、飘带例题、居中双线小结与四角星花装饰框；适合人文精装}{Floral statements, ribbon examples, centred summaries and star-corner frames}}
+\guidepair{minimal}{\GuideText{上下细线、短批注无框并默认关闭图标；低墨量，适合严谨学术专著}{Horizontal rules, unframed short notes and no icons for scholarly print}}
+\bottomrule
+\end{guidetable}
+
 \GuideText{写作期间，用 \key{mode=draft} 跳过类管理的图片。没有彩框和程序的纯文字书稿
 可关闭 \key{boxes} 与 \key{code}。文献模块默认关闭。}
 {While writing, set \key{mode=draft} to omit class-managed artwork.
 Disable \key{boxes} and \key{code} for a text-only book. The bibliography
 module is off by default.}
 
-\begin{codeblock}[language=latex,title={\GuideText{简约学术书稿}{A minimal academic layout}}]
-\documentclass[theme=minimal,boxes=false,code=false,
-  mode=draft,theorems=chapter]{vividbook}
-\VividSetup{design={section-before=14pt,rule=.5pt,
-  chapter-font={\rmfamily\bfseries\LARGE}}}
+\begin{codeblock}[language=latex,title={\GuideText{简约学术书稿与角色微调}{A minimal academic layout with role defaults}}]
+\documentclass[theme=minimal,box-theme=minimal,boxes=true,
+  code=false,mode=draft,theorems=chapter]{vividbook}
+\VividSetup{box-style={practice=practice,decorative=stars},
+  design={section-before=14pt,rule=.5pt}}
 \end{codeblock}
 
 \begin{summary}
 \GuideText{语言与字体决定加载的模块，放在类选项中。边距和小目录在导言区设定。
-章图、主题、框线和解答可见性可在正文中分组设置。}
+章图、配色、\key{box-theme}、\key{box-style} 和解答可见性均可在正文中分组切换。}
 {Choose language and font presets when loading the class. Set margins and
-local contents in the preamble. Chapter art, themes, rules and answer
-visibility can change within a group.}
+local contents in the preamble. Chapter art, palettes, \key{box-theme},
+\key{box-style} and answer visibility can all change within a group.}
 \end{summary}
 \input{cha/zhixie}

@@ -190,11 +190,107 @@
       { \textcolor{VividAccent}{\rule[.3em]{\vivid_dim:n{ornament}}{\vivid_dim:n{stripe}}}\enspace }
   }
 
+% Resolve auto at the point of use, including inside a local palette change.
+\cs_new:Npn \vivid_effective_box_theme:
+  {
+    \str_if_eq:VnTF \l__vivid_box_theme_str {auto}
+      { \str_case:VnF \l__vivid_theme_str
+          { {classic}{classic} {minimal}{minimal} } {modern} }
+      { \str_use:N \l__vivid_box_theme_str }
+  }
+\clist_const:Nn \c__vivid_box_styles_clist
+  {band,quiet,outline,ruled,ornamental,tab,corner,practice,marginal,floral,stars,ribbon}
+\prop_const_from_keyval:Nn \c__vivid_box_roles_prop
+  {
+    theorem=statement, lemma=statement, proposition=statement, corollary=statement,
+    axiom=statement, postulate=statement,
+    definition=definition, assumption=definition, property=definition,
+    example=example, exercise=practice, problem=practice,
+    remark=commentary, note=commentary, introduction=commentary,
+    conclusion=commentary, summary=commentary,
+    proof=qed, solution=qed,
+    infobox=callout, successbox=callout, warningbox=callout, dangerbox=callout,
+    decorativebox=decorative
+  }
+\prop_new:N \l__vivid_box_overrides_prop
+\keys_define:nn {vividbook}
+  {
+    box-style .code:n = \keys_set:nn {vividbook/box-style}{#1},
+    box-style .value_required:n = true
+  }
+\clist_map_inline:nn {statement,definition,example,practice,commentary,callout,decorative}
+  {
+    \keys_define:nn {vividbook/box-style}
+      {
+        #1 .choices:en = {auto,\c__vivid_box_styles_clist}
+          {
+            \str_if_eq:VnTF \l_keys_choice_str {auto}
+              { \prop_remove:Nn \l__vivid_box_overrides_prop {#1} }
+              { \prop_put:NnV \l__vivid_box_overrides_prop {#1} \l_keys_choice_str }
+          }
+      }
+  }
+
+% The modern defaults also supply the semantic colours for minimal.
+% A theme may refine an entire role, then individual members of that role.
+\prop_const_from_keyval:Nn \c__vivid_box_presets_prop
+  {
+    statement  = {style=band,color=VividPrimary},
+    definition = {style=quiet,color=VividSecondary},
+    example    = {style=outline,color=VividAccent},
+    practice   = {style=outline,color=VividAccent},
+    commentary = {style=quiet,color=VividSecondary},
+    commentary/remark = {color=VividMuted,framed=false},
+    commentary/note   = {color=VividMuted,framed=false},
+    qed        = {style=quiet,color=VividMuted,framed=false},
+    callout    = {style=band},
+    decorative = {style=ornamental,color=VividSecondary},
+
+    classic/statement = {style=tab},
+    classic/statement/theorem     = {color=VividAccent},
+    classic/statement/lemma       = {color=VividGold},
+    classic/statement/proposition = {color=VividIndigo},
+    classic/statement/corollary   = {color=VividPink},
+    classic/statement/axiom       = {color=VividSky},
+    classic/statement/postulate   = {color=VividPlum},
+    classic/definition = {style=corner,color=VividAccent},
+    classic/definition/definition = {style=tab,color=VividMint},
+    classic/definition/property   = {color=VividSky},
+    classic/example    = {style=corner,color=VividSecondary},
+    classic/practice   = {style=practice,color=VividIndigo},
+    classic/commentary = {style=marginal,color=VividPink,framed=true},
+    classic/qed/proof    = {color=VividSecondary},
+    classic/qed/solution = {color=VividIndigo},
+    classic/decorative = {style=floral,color=VividPlum},
+
+    textbook/statement  = {style=ribbon},
+    textbook/definition = {style=corner},
+    textbook/definition/definition = {style=tab,icon=false},
+    textbook/example    = {style=corner,color=VividSecondary},
+    textbook/practice   = {style=practice,color=VividPrimary},
+    textbook/commentary = {style=marginal,color=VividSecondary,framed=true},
+    textbook/decorative = {style=ribbon,color=VividAccent},
+
+    ornate/statement  = {style=floral},
+    ornate/definition = {style=ornamental},
+    ornate/definition/definition = {style=floral},
+    ornate/example    = {style=ribbon},
+    ornate/practice   = {color=VividSecondary},
+    ornate/commentary = {style=ornamental},
+    ornate/commentary/remark = {style=marginal,framed=true},
+    ornate/commentary/note   = {style=marginal,framed=true},
+    ornate/callout    = {style=outline},
+    ornate/decorative = {style=stars,color=VividPrimary},
+
+    minimal = {style=ruled,icon=false}
+  }
+
 % Options shared by statements, proofs and callouts, also in text-only mode.
 \tl_new:N \l__vivid_box_title_tl
 \tl_new:N \l__vivid_box_label_tl
 \tl_new:N \l__vivid_watermark_tl
 \str_new:N \l__vivid_box_style_str
+\bool_new:N \l__vivid_framed_bool
 \bool_new:N \l__vivid_box_icon_bool
 \bool_new:N \l__vivid_break_bool
 \bool_new:N \l__vivid_numbered_bool
@@ -203,17 +299,122 @@
     title .tl_set:N = \l__vivid_box_title_tl,
     watermark .tl_set:N = \l__vivid_watermark_tl,
     color .code:n = \colorlet{VividBoxColor}{#1},
-    style .choices:nn = {band,outline,ruled,ornamental,quiet,tab,corner,practice,marginal,floral,stars,ribbon}
+    style .choices:Vn = \c__vivid_box_styles_clist
       { \str_set_eq:NN \l__vivid_box_style_str \l_keys_choice_str },
+    framed .bool_set:N = \l__vivid_framed_bool,
     icon .bool_set:N = \l__vivid_box_icon_bool,
     breakable .bool_set:N = \l__vivid_break_bool
   }
+\tl_new:N \l__vivid_box_role_tl
+\str_new:N \l__vivid_effective_box_theme_str
+\tl_new:N \l__vivid_box_preset_tl
+\cs_new_protected:Npn \__vivid_box_preset:n #1
+  {
+    \prop_get:NeNT \c__vivid_box_presets_prop {#1} \l__vivid_box_preset_tl
+      { \keys_set:nV {vividbook/frame} \l__vivid_box_preset_tl }
+  }
+
+% Choose the ink from the final fill, including local xcolor mixes.
+\tl_new:N \l__vivid_suit_tl
+\tl_new:N \l__vivid_box_rgb_tl
+\fp_new:N \l__vivid_box_luminance_fp
+\cs_new:Npn \__vivid_linear_channel:n #1
+  { ( #1 <= .04045 ? #1 / 12.92 : ((#1 + .055) / 1.055)^2.4 ) }
+\cs_new:Npn \__vivid_luminance:w #1,#2,#3\q_stop
+  {
+    .2126 * \__vivid_linear_channel:n {#1} +
+    .7152 * \__vivid_linear_channel:n {#2} +
+    .0722 * \__vivid_linear_channel:n {#3}
+  }
+\cs_new_protected:Npn \__vivid_box_ink:
+  {
+    \convertcolorspec{named}{VividBoxColor}{rgb}\l__vivid_box_rgb_tl
+    \fp_set:Nn \l__vivid_box_luminance_fp
+      { \exp_after:wN \__vivid_luminance:w \l__vivid_box_rgb_tl \q_stop }
+    \colorlet{VividBoxInk}{VividBoxColor}
+    \colorlet{VividTabText}{VividBackground}
+    \fp_compare:nNnT {\l__vivid_box_luminance_fp} > {.19}
+      {
+        \colorlet{VividTabText}{VividText}
+        \bool_if:nTF
+          { \str_if_eq_p:Vn \l__vivid_theme_str {classic} &&
+            \str_if_eq_p:Vn \l__vivid_effective_box_theme_str {classic} }
+          {
+            % Preserve the original inline ink and reversed tabs through
+            % sky blue (Y=.370). Gold (Y=.384) and mint use dark lettering.
+            \str_case:VnT \l__vivid_box_style_str { {tab}{} {corner}{} }
+              {
+                \fp_compare:nNnT {\l__vivid_box_luminance_fp} < {.38}
+                  { \colorlet{VividTabText}{VividBackground} }
+              }
+          }
+          {
+            % Darken bright heading ink on pale surfaces. Keep the border colour.
+            \fp_compare:nNnTF {\l__vivid_box_luminance_fp} > {.38}
+              { \colorlet{VividBoxInk}{VividText} }
+              { \colorlet{VividBoxInk}{VividBoxColor!65!VividText} }
+          }
+      }
+  }
+% Environment name, intrinsic options (e.g. the warning colour), local keys.
 \cs_new_protected:Npn \vivid_frame_setup:nnn #1#2#3
   {
-    \tl_clear:N \l__vivid_box_label_tl
+    \str_set:Ne \l__vivid_effective_box_theme_str {\vivid_effective_box_theme:}
+    \prop_get:NnN \c__vivid_box_roles_prop {#1} \l__vivid_box_role_tl
     \keys_set:nn {vividbook/frame}
-      {color=#3,watermark={},title={#1},style=#2,icon=true,breakable=true}
-    \str_if_eq:VnT \l__vivid_theme_str {minimal}
-      { \keys_set:nn {vividbook/frame}{style=ruled,icon=false} }
+      {watermark={},title={},icon=true,breakable=true,framed=true,#2}
+    \__vivid_box_preset:n {\l__vivid_box_role_tl}
+    \__vivid_box_preset:n {\l__vivid_box_role_tl/#1}
+    \bool_if:NT \l__vivid_boxes_bool
+      {
+        \__vivid_box_preset:n {\l__vivid_effective_box_theme_str}
+        \__vivid_box_preset:n {\l__vivid_effective_box_theme_str/\l__vivid_box_role_tl}
+        \__vivid_box_preset:n {\l__vivid_effective_box_theme_str/\l__vivid_box_role_tl/#1}
+        \prop_get:NVNT \l__vivid_box_overrides_prop \l__vivid_box_role_tl \l__vivid_box_preset_tl
+          {
+            \str_set_eq:NN \l__vivid_box_style_str \l__vivid_box_preset_tl
+            \bool_set_true:N \l__vivid_framed_bool
+          }
+      }
+    \keys_set:nn {vividbook/frame}{#3}
+    \bool_if:NF \l__vivid_boxes_bool { \bool_set_false:N \l__vivid_framed_bool }
+    \__vivid_box_ink:
+    \str_if_eq:VnT \l__vivid_box_style_str {tab}
+      {
+        \str_case:nnF {#1}
+          {
+            {theorem}{\tl_set:Nn \l__vivid_suit_tl {\heartsuit}}
+            {definition}{\tl_set:Nn \l__vivid_suit_tl {\clubsuit}}
+          }
+          { \tl_set:Nn \l__vivid_suit_tl {\spadesuit} }
+      }
   }
+\cs_generate_variant:Nn \vivid_frame_setup:nnn {nnV}
+
+% Keep the environments available even when the graphics module is absent.
+\cs_new_protected:Npn \__vivid_callout:nnn #1#2#3
+  {
+    \NewDocumentEnvironment{#1}{O{}}
+      {
+        \vivid_frame_setup:nnn {#1}{title={\vivid_text:n{#2}},color=#3}{##1}
+        \bool_if:NTF \l__vivid_framed_bool
+          { \vivid_callout_begin:n {#2} }
+          {
+            \par\addvspace{\vivid_dim:n{box-gap}}
+            \tl_if_blank:VF \l__vivid_box_title_tl
+              { \noindent{\vivid_type:n{box}\color{VividBoxInk}\l__vivid_box_title_tl}\enspace }
+            \ignorespaces
+          }
+      }
+      {
+        \bool_if:NTF \l__vivid_framed_bool
+          { \end{tcolorbox} }
+          { \par\addvspace{\vivid_dim:n{box-gap}} }
+      }
+  }
+\__vivid_callout:nnn {infobox}{information}{VividInformation}
+\__vivid_callout:nnn {successbox}{success}{VividSuccess}
+\__vivid_callout:nnn {warningbox}{warning}{VividWarning}
+\__vivid_callout:nnn {dangerbox}{danger}{VividDanger}
+\__vivid_callout:nnn {decorativebox}{decorative}{VividSecondary}
 \endinput

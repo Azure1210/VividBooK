@@ -33,11 +33,15 @@ end the paragraph inside the group.}
 
 \newpage
 \guidesection{让颜色承担明确的任务}{Assign a role to each colour}
-\GuideText{经典主题用天蓝色标出标题，用粉色标出引用。定义、定理和推论各有自己的标题签。
-下列色卡直接读取七个主题。每行从左到右依次为主色、辅助色、强调色、
-浅底色和正文色。}
-{In the classic theme, blue marks headings and pink identifies links. Definitions, theorems and corollaries each have a distinct tab. Each strip samples a live theme in the order
-primary, secondary, accent, surface and text.}
+\GuideText{经典主题用天蓝色标出标题，用粉色标出引用。配色 \key{theme} 与盒子主题
+\key{box-theme} 各自独立：后者可选 \key{classic}、\key{modern}、\key{textbook}、
+\key{ornate} 或 \key{minimal}，默认 \key{auto} 随配色联动。下列色卡直接读取七套配色，
+每行依次为主色、辅助色、强调色、浅底色和正文色。}
+{In the classic theme, blue marks headings and pink identifies links. Palette
+\key{theme} and box preset \key{box-theme} work independently: choose
+\key{classic}, \key{modern}, \key{textbook}, \key{ornate} or \key{minimal}, or
+leave \key{auto} to follow the palette. Each strip samples a live palette in the
+order primary, secondary, accent, surface and text.}
 
 \newcommand{\swatchrow}[1]{%
   \par\noindent\begingroup\VividSetup{theme=#1}%
@@ -49,16 +53,16 @@ primary, secondary, accent, surface and text.}
 \swatchrow{classic}\swatchrow{azure}\swatchrow{emerald}\swatchrow{violet}
 \swatchrow{amber}\swatchrow{monochrome}\swatchrow{minimal}
 \medskip
-\begin{codeblock}[language=latex,title={\GuideText{一次局部调整}{A local change}}]
-{\VividSetup{theme=emerald,design={radius=0pt,stripe=2pt}}
- \begin{definition*}[title=Radius,style=band]
+\begin{codeblock}[language=latex,title={\GuideText{一次局部主题切换}{A local theme switch}}]
+{\VividSetup{theme=emerald,box-theme=textbook}
+ \begin{theorem*}[title=Radius]
    The distance from a point on a circle to its centre.
- \end{definition*}}
+ \end{theorem*}}
 \end{codeblock}
-{\VividSetup{theme=emerald,design={radius=0pt,stripe=2pt}}
-\begin{definition*}[title=Radius,style=band]
+{\VividSetup{theme=emerald,box-theme=textbook}
+\begin{theorem*}[title=Radius]
 The distance from a point on a circle to its centre.
-\end{definition*}}
+\end{theorem*}}
 
 \subhead{三层字体可以分别更换}{Choose each font layer separately}
 \GuideText{中文优先用饮水字库。西文与数学预设有

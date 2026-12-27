@@ -4,7 +4,7 @@ xe := xelatex
 lua := lualatex
 BOOKS := VividBook VividBook-en
 EXAMPLES := minimal-zh minimal-en
-TESTS := core regression custom teaching layout source covers illustrated
+TESTS := core regression custom teaching layout source covers illustrated boxthemes
 
 .PHONY: all xe lua examples test-xe test-lua check preview publish clean
 all: xe
