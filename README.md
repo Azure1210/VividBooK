@@ -1,131 +1,20 @@
-# VividBook 7.0
+# VividBooK
+原ElegantBook魔改版/gorgeousnbook书籍模板更新版
 
-> 生动的现代 LaTeX 中英文书籍模板 —— 保留经典插画版式，全面重构为 LaTeX3 架构，原生支持 XeLaTeX 与 LuaLaTeX，开箱即用。
+VividBook：生动的LATEX 书籍模板
+1. 1 模板介绍
+2019年5月10日左右,在\href{latexstudio论坛}{LaTeX 工作室}看见了LaTeX排版的《热力学与统计物理导论LaTeX排版的《热力学与统计物理导论》},该排版作品由超理汉化组制作的,模板应源自于《The Legrand Orange Book》,这本书模板具有优雅的布局，带有漂亮的标题页和部分/章节标题。后面遇见了Elegant\LaTeX{} 系列模板,ElegantLATEX 项目组致力于打造一系列美观、优雅、简便的模板方便用户使用。由ElegantNote，ElegantBook，ElegantPaper 组成，分别用于排版笔记，书籍和工作论文。该模板提供了优秀的封面设计,目录设计,及各种定制化的盒子,颜色丰富。
 
-[中文使用手册](output/pdf/VividBook-zh.pdf) · [English Guide](output/pdf/VividBook-en.pdf) · [环境与 API 参考](docs/api.md) · [视觉设计系统](docs/design.md) · [盒子主题试样](tests/boxthemes.tex)
+自此开始将两个模板进行魔改,主要是将《The Legrand Orange Book》该模板上章节封面设计,目录设计等内容,移植到ElegantBook上,2022年1月4日该魔改模板以上传到LaTeX 工作室上.至此第一个版本version2.1诞生。
 
-[![原版与第七版页面对照](output/comparison/overview.png)](docs/design.md)
+2022年5月1日,由于原先模板内容设计混乱,重复代码太多,而且编译速度特别墨迹,于是将原先模板进行二次重构,精简代码,目前样式定制部分已完成大半,剩余部分之后会进行补充,章节样式部分完成了心心念念的小目录设计,更多修改内容见版本更新历史。至此第二个版本更新!
 
----
+2022年7月6日,考虑到和ElegantBook系列模板冲突,主要是类文件冲突,导致前者维护出现出现一些不必要问题,因此对该模板进行名称修改!
 
-## 核心特性
+2023年5月20日,考虑到模板使用有些繁琐,主要是minted宏包的使用,对不进行代码排版的同学,这部分会产生严重困扰,主要是使用minted宏包,需要安装python以及需要在python中安装第三方库Pygments,使用太过繁琐.因此决定对这部分进行优化,另外一方面,减少对其他语言的依赖由于ElegantBook, 对其他语言也有很好的支持,但是我不怎么用,所以这部分直接砍掉了,总之删除了很多不怎么使用的内容,因此目前支持的环境有中英两种.其中英文部分有些环境有可能会没有.主要问题是我可能太菜了.盒子环境这次在雾月老师的帮助以及Beautybook的作者的帮助下,添加了一个新的盒子环境.具体的话见正文.emmm除此之外我又将模板的名字更改了,原因呢之前的名字太难写了,难写又难记.所以就改了,在chatgpt的帮助下,我选择了VividBook这个名字!
 
-- **适配高版本 LaTeX**：基于 LaTeX2e（2024+）与 `expl3` / `l3keys` 重构，模块化拆分 `vividbook-*.sty`，推荐 TeX Live 2026，完整兼容 **XeLaTeX** 与 **LuaLaTeX**。
-- **零外部依赖开箱即用**：代码高亮由 `fvextra` 纯 TeX 实现，无需 `-shell-escape`、Python 或 `minted`；普通源码严格逐字排印，仅 `latexdemo` 执行演示代码。
-- **保留原版经典插画版式**：默认 `theme=classic` 完整保留通栏封面、半透明章名条、分部卷草花饰、彩色定理签、花色角标与三色控制点代码窗口。
-- **配色与盒子主题解耦**：内置 **7 套配色主题（`theme`）** 与 **5 套盒子主题（`box-theme`）**，支持自由组合、按语义角色微调（`box-style`）及正文局部切换，无需逐个手动配置盒子样式。
-- **双语与现代数学排版**：通过 `language=zh|en` 一键切换中英文标签与 `\autoref` 自动引用；采用 `unicode-math` + OpenType 数学字体，按需加载 `siunitx` 与 `biblatex`（Biber，支持 `numeric` / `authoryear` / `gb7714`）。
+1.3 模板优点
+模板是在ElegantBook的基础上魔改而来,所以绝大部分ElegantBook支持的东西,VividBook也支持,但是其他语言支持可能会差点,未来可能会优化这点,不在需要需要其他环境支持了,开箱即用,
+1.4 模板缺点:
+编译速度非常慢,非常慢,对速度有要求的建议放弃.主要原因是花里胡哨的的盒子太多了!emmm就是这样.
 
----
-
-## 快速开始
-
-### 环境要求
-
-推荐使用 **TeX Live 2026**（含中文字体、`tcolorbox`、`fvextra`；使用经典插画版式另需 `FontAwesome.otf` 与 `pgfornament`）。将根目录下的 `vividbook.cls` 与全部 `vividbook-*.sty` 放在书稿同目录，或安装到本地 TeX 树的 `tex/latex/vividbook/`。
-
-### 最小示例
-
-将以下内容保存为 `book.tex`（无需图片或文献库）：
-
-~~~tex
-\documentclass[language=zh,theme=classic,paper=a4]{vividbook}
-\VividSetup{chapter={mini-toc=true}}
-\begin{document}
-\chapter{距离}
-\section{直角三角形}
-\begin{theorem}[title={勾股定理},label={thm:right}]
-  两直角边长为 $a,b$ 的三角形，其斜边长为 $\sqrt{a^2+b^2}$。
-\end{theorem}
-由\autoref{thm:right} 得到 $\sqrt{3^2+4^2}=5$。
-\end{document}
-~~~
-
-使用 XeLaTeX 或 LuaLaTeX 编译（推荐始终指定独立输出目录）：
-
-~~~sh
-latexmk -xelatex -no-shell-escape -outdir=build/xe book.tex
-latexmk -lualatex -no-shell-escape -outdir=build/lua book.tex
-~~~
-
-含文献引用的最小书稿见 [examples/minimal-zh.tex](examples/minimal-zh.tex) 与 [examples/minimal-en.tex](examples/minimal-en.tex)。
-
----
-
-## 主题与盒子配置
-
-VividBook 7.0 将**配色（`theme`）**与**盒子外观（`box-theme`）**分离，免去逐个环境手写 `[style=...]` 的负担：
-
-- **7 套配色主题（`theme`）**：`classic`（默认，含经典插画页式）、`azure`、`emerald`、`violet`、`amber`、`monochrome`、`minimal`。
-- **5 套盒子主题（`box-theme`）**（默认 `auto` 随配色联动：`classic`→`classic`，`minimal`→`minimal`，其余配色→`modern`）：
-
-| `box-theme` | 视觉风格 | 适用场景 |
-|---|---|---|
-| `classic` | 多色浮动标题签、末段花色、角标例题、虚线练习框、双线点边花框 | 原版插画书、彩色笔记 |
-| `modern` | 侧线色带、浅底定义、圆角轮廓框、简洁图标 | 技术文档、电子讲义 |
-| `textbook` | 折角飘带定理、无花色定义签、角标例题、虚线解答练习框 | 教材、竞赛与课堂讲义 |
-| `ornate` | 点双线花框、飘带例题、居中双线小结、四角星花装饰框 | 人文专著、精装纪念册 |
-| `minimal` | 上下细线、短批注无框、默认关闭图标 | 严肃学术专著、低墨量打印 |
-
-### 示例：组合配色、盒子主题与角色微调
-
-~~~tex
-\documentclass[theme=azure,box-theme=textbook]{vividbook}
-\VividSetup{box-style={callout=outline}} % 按语义角色统一覆盖
-\begin{document}
-\chapter{数列}
-\begin{theorem}[title={奇数和}]前 $n$ 个正奇数的和为 $n^2$。\end{theorem}
-\begin{exercise}
-  求前五个正奇数的和。
-  \begin{solution}答案为 $5^2=25$。\end{solution}
-\end{exercise}
-{\VividSetup{box-theme=ornate}
- \begin{decorativebox}[title={延伸思考}]偶数和是否有类似的几何拼图？\end{decorativebox}}
-\end{document}
-~~~
-
-> 优先级：**单环境 `[style=...]` > `box-style` 角色覆盖 > `box-theme` 主题预设**。盒子主题不依赖经典页式或 `FontAwesome`，可与任意配色自由搭配。详细映射表见 [docs/api.md](docs/api.md#盒子主题与角色覆盖)。
-
----
-
-## 使用原版插画
-
-在导言区配置封面图、Logo、分部底图与章图（正文开始后调用 `\maketitle`、`\mainmatter` 与 `\part{...}`）：
-
-~~~tex
-\title{VividBook}
-\author{雨霓同学 \& Azure1210}
-\VividSetup{
-  cover={image=figure/cover4.pdf,logo=figure/logo-blue.pdf,
-         subtitle={Bringing Color to Knowledge},edition=7.0},
-  part={image=figure/cov18.pdf,mini-toc=true},
-  chapter={image=figure/1210.pdf}
-}
-~~~
-
-模板类文件本身不包含作者隐私资料；仓库随附示例保留了原版署名与致谢图像，位于 [cha/book.tex](cha/book.tex) 与 [cha/credits.tex](cha/credits.tex)。
-
----
-
-## 构建与校验
-
-在仓库根目录执行（根目录 [VividBook.pdf](VividBook.pdf) 为 V6 原版视觉对照，请保留输出目录）：
-
-| 命令 | 说明 |
-|---|---|
-| `make` 或 `make xe` | 用 XeLaTeX 在 `build/xe/` 编译中英文完整手册（[VividBook.tex](VividBook.tex)、[VividBook-en.tex](VividBook-en.tex)） |
-| `make lua` | 用 LuaLaTeX 在 `build/lua/` 编译中英文完整手册 |
-| `make examples` | 用双引擎编译中英文最小示例 |
-| `make preview` | 以 `mode=draft` 快速预览中文稿（略去类管理插图） |
-| `make publish` | 将 XeLaTeX 成品手册发布到 `output/pdf/` |
-| `make compare` | 更新 `output/pdf/` 与 `output/comparison/` 对照图（需 Poppler 与 ImageMagick 7） |
-| `make -j4 check` | 运行全部双引擎编译与自动化检查（需 Python 3、`pypdf`、`pdftoppm`、`pdftotext`、`pdffonts`） |
-| `make clean` | 清理 `build/` 目录，保留原版 PDF、正式输出与插图 |
-
----
-
-## 项目说明与许可
-
-- **致谢**：项目由雨霓同学与 Azure1210 等人持续维护，感谢雾月老师及参与试排的读者。设计灵感源自 [ElegantBook](https://github.com/ElegantLaTeX/ElegantBook) 与 Mathias Legrand 的 [The Legrand Orange Book](https://www.latextemplates.com/template/the-legrand-orange-book)，并参考了 A-Level-Physics 与 Beautybook。
-- **许可**：类文件与新增示例遵循 [LPPL 1.3c 或更高版本](License) 分发，原有插图与素材保留在原目录。
-- **文档索引**：[环境与 API](docs/api.md) · [视觉设计系统](docs/design.md) · [第一阶段架构审计](docs/architecture.md) · [第一阶段验收](docs/validation.md) · [第二阶段验收](docs/phase2.md)
