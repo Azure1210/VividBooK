@@ -1,4 +1,5 @@
 """Optional maintainer checks. No Python code is called by the document class."""
+import os
 from pathlib import Path
 import re
 import subprocess
@@ -87,6 +88,7 @@ def check_links(reader, base):
     if base.name in BOOKS:
         require("https://doi.org/10.1108/CFRI-06-2017-0156" in urls, urls)
         require("https://github.com/Azure1210/VividBooK" in urls, urls)
+        require("https://github.com/Azure1210/VividBooK/pull/5" in urls, urls)
         require({"equation.4.1", "vividtheorem.4.2", "vividdefinition.4.1"} <= links, links)
         require(any(t.startswith("figure.caption.") for t in by_page[1]), by_page[1])
         require(any(t.startswith("table.caption.") for t in by_page[1]), by_page[1])
@@ -162,7 +164,7 @@ def check_artwork(pdf):
 
     for old, new, height in [(1, 1, .55), (4, 4, .23), (5, 5, .22),
                              (6, 6, .24), (31, 19, .23)]:
-        reference = crop("VividBook.pdf", old, height)
+        reference = crop("docs/pdf/VividBook-v6.pdf", old, height)
         actual = crop(pdf, new, height)
         require(len(reference) == len(actual) > 0, (pdf, new))
         error = sum(abs(a - b) for a, b in zip(reference, actual)) / len(actual)
@@ -179,10 +181,10 @@ def check_pdf(base):
         require(abs(float(page.mediabox.width) * 25.4 / 72 - width) < 0.1, pdf)
         require(abs(float(page.mediabox.height) * 25.4 / 72 - height) < 0.1, pdf)
     links = check_links(reader, base)
-    fonts = subprocess.check_output(["pdffonts", pdf], text=True)
+    fonts = subprocess.check_output(["pdffonts", pdf], encoding="utf-8")
     require(math in fonts and re.search(r"Yinshui|Fandol", fonts), fonts)
     require("Type 3" not in fonts, fonts)
-    contents = subprocess.check_output(["pdftotext", "-layout", pdf, "-"], text=True)
+    contents = subprocess.check_output(["pdftotext", "-layout", pdf, "-"], encoding="utf-8")
     pages = [re.sub(r"\s+", "", p) for p in contents.split("\f")[:len(reader.pages)]]
     text = "".join(pages)
     require("??" not in text, pdf)
@@ -262,6 +264,9 @@ def check_errors():
         "load": ("xelatex", "", r"\VividSetup{font=modern}", "during loading"),
         "late": ("xelatex", "", r"\begin{document}\VividSetup{layout={margin=20mm}}", "in the preamble"),
     }
+    # Direct engine calls skip the root latexmkrc.
+    env = os.environ.copy()
+    env["TEXINPUTS"] = "./template" + os.pathsep + env.get("TEXINPUTS", "")
     out = BUILD / "invalid"
     out.mkdir(exist_ok=True)
     for name, (engine, cls, body, expected) in cases.items():
@@ -271,7 +276,7 @@ def check_errors():
         result = subprocess.run(
             [engine, "-interaction=nonstopmode", "-halt-on-error", "-no-shell-escape",
              f"-output-directory={out}", f"-jobname={name}", source + r"Test\end{document}"],
-            text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+            env=env, encoding="utf-8", errors="replace", stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
         )
         require(result.returncode and expected in result.stdout, result.stdout[-800:])
     print(f"PASS {len(cases)} expected errors")

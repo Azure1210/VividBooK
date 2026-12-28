@@ -1,18 +1,20 @@
 # VividBook 7.0 第二阶段验收
 
-2026 年 12 月 26 日在当前 Linux x86-64 工作区执行。基线为第一阶段本地提交 `055432f`。根目录的原版 PDF、原有素材和许可文件均保留。正式交付使用 A4 单面、Classic、中文 GB/T 7714—2015 和英文顺序编码制。两种语言均有 XeLaTeX 与 LuaLaTeX 产物。
+> 本文记录当时的验证结果。文件链接已指向现有目录，当前编译方法见[仓库首页](../../README.md#编译仓库里的示例和手册)。
 
-[中文手册](../output/pdf/VividBook-zh.pdf) · [英文手册](../output/pdf/VividBook-en.pdf) · [九组新旧对照](../output/comparison/overview.png) · [分页试样](../output/comparison/pagination.png)
+2026 年 12 月 26 日在当前 Linux x86-64 工作区执行。基线为第一阶段本地提交 `055432f`。当时位于根目录的原版 PDF、原有素材和许可文件均保留。正式交付使用 A4 单面、Classic、中文 GB/T 7714—2015 和英文顺序编码制。两种语言均有 XeLaTeX 与 LuaLaTeX 产物。
+
+[中文手册](../pdf/VividBook-zh.pdf) · [英文手册](../pdf/VividBook-en.pdf) · [九组新旧对照](../comparison/overview.png) · [分页试样](../comparison/pagination.png)
 
 ## 编译和检查
 
 使用 `make -j8 check preview`、`make compare`。另为四个整书作业各开一个空目录，串行执行下列形式的命令。每个作业由 latexmk 运行三遍排版引擎和一次 Biber，XeLaTeX 另由 xdvipdfmx 完成转换。各作业均显式禁用 shell escape。系统字体缓存已热，时间包含 Biber 和最终转换，不含页面渲染及测试脚本。
 
 ~~~sh
-latexmk -xelatex -no-shell-escape -interaction=nonstopmode -file-line-error -halt-on-error -outdir=build/verify/xe-zh VividBook.tex
-latexmk -xelatex -no-shell-escape -interaction=nonstopmode -file-line-error -halt-on-error -outdir=build/verify/xe-en VividBook-en.tex
-latexmk -lualatex -no-shell-escape -interaction=nonstopmode -file-line-error -halt-on-error -outdir=build/verify/lua-zh VividBook.tex
-latexmk -lualatex -no-shell-escape -interaction=nonstopmode -file-line-error -halt-on-error -outdir=build/verify/lua-en VividBook-en.tex
+latexmk -xelatex -no-shell-escape -interaction=nonstopmode -file-line-error -halt-on-error -outdir=build/verify/xe-zh manual/VividBook.tex
+latexmk -xelatex -no-shell-escape -interaction=nonstopmode -file-line-error -halt-on-error -outdir=build/verify/xe-en manual/VividBook-en.tex
+latexmk -lualatex -no-shell-escape -interaction=nonstopmode -file-line-error -halt-on-error -outdir=build/verify/lua-zh manual/VividBook.tex
+latexmk -lualatex -no-shell-escape -interaction=nonstopmode -file-line-error -halt-on-error -outdir=build/verify/lua-en manual/VividBook-en.tex
 ~~~
 
 | 本次整书 | 页数 | 不同的内部链接目标 | 墙钟时间 | PDF 字节数 |
@@ -26,22 +28,22 @@ latexmk -lualatex -no-shell-escape -interaction=nonstopmode -file-line-error -ha
 
 ## 自动回归
 
-[检查脚本](../tests/check.py)逐份检查最终日志、文献结果、标签、纸型、语言、嵌入字体、书签、页码与内部跳转。以下 12 项每项都用两个引擎排版，共 24 份通过，另有 15 个预期错误通过。中文草稿和 README 中的快速开始示例另行编译通过。
+[检查脚本](../../tests/check.py)逐份检查最终日志、文献结果、标签、纸型、语言、嵌入字体、书签、页码与内部跳转。以下 12 项每项都用两个引擎排版，共 24 份通过，另有 15 个预期错误通过。中文草稿和 README 中的快速开始示例另行编译通过。
 
 | 作业 | 每引擎页数 | 主要覆盖 |
 |---|---:|---|
-| [core](../tests/core.tex) | 1 | 关闭可选模块，Unicode 数学、矩阵、积分与字母表 |
-| [minimal-zh](../examples/minimal-zh.tex) | 2 | 中文标题、节引用、GB/T 7714—2015 |
-| [minimal-en](../examples/minimal-en.tex) | 2 | 英文标题、中英混排和数字引用 |
-| [VividBook](../VividBook.tex) | 21 | 中文整书，图表目录、分部与章目录、文献 |
-| [VividBook-en](../VividBook-en.tex) | 21 | 英文整书，共用图版、数学数据和编号 |
-| [custom](../tests/custom.tex) | 3 | 自定义拉丁、CJK 与数学字体，作者年份制 |
-| [regression](../tests/regression.tex) | 12 | 开篇即为彩框、三页定理、按节独立编号、隐藏解答和正文局部设置 |
-| [teaching](../tests/teaching.tex) | 4 | 19 种环境、两页定理、共享编号、星号形式、脚注、内部框、列表与公式 |
-| [layout](../tests/layout.tex) | 19 | 平板双面、装订、右页开章、长目录、长章名及补白页 |
-| [source](../tests/source.tex) | 3 | 逐字输入不执行、演示只执行一次、带中文的 43 行代码跨页 |
-| [covers](../tests/covers.tex) | 5 | A5 经典插画封面、全幅图、学术、纯文字、多作者、机构、Logo 和缺失字段 |
-| [illustrated](../tests/illustrated.tex) | 6 | A5 双面长标题、图像切换、跨行局部目录和无编号章 |
+| [core](../../tests/core.tex) | 1 | 关闭可选模块，Unicode 数学、矩阵、积分与字母表 |
+| [minimal-zh](../../examples/minimal-zh.tex) | 2 | 中文标题、节引用、GB/T 7714—2015 |
+| [minimal-en](../../examples/minimal-en.tex) | 2 | 英文标题、中英混排和数字引用 |
+| [VividBook](../../manual/VividBook.tex) | 21 | 中文整书，图表目录、分部与章目录、文献 |
+| [VividBook-en](../../manual/VividBook-en.tex) | 21 | 英文整书，共用图版、数学数据和编号 |
+| [custom](../../tests/custom.tex) | 3 | 自定义拉丁、CJK 与数学字体，作者年份制 |
+| [regression](../../tests/regression.tex) | 12 | 开篇即为彩框、三页定理、按节独立编号、隐藏解答和正文局部设置 |
+| [teaching](../../tests/teaching.tex) | 4 | 19 种环境、两页定理、共享编号、星号形式、脚注、内部框、列表与公式 |
+| [layout](../../tests/layout.tex) | 19 | 平板双面、装订、右页开章、长目录、长章名及补白页 |
+| [source](../../tests/source.tex) | 3 | 逐字输入不执行、演示只执行一次、带中文的 43 行代码跨页 |
+| [covers](../../tests/covers.tex) | 5 | A5 经典插画封面、全幅图、学术、纯文字、多作者、机构、Logo 和缺失字段 |
+| [illustrated](../../tests/illustrated.tex) | 6 | A5 双面长标题、图像切换、跨行局部目录和无编号章 |
 
 最终日志未检出 LaTeX 警告、缺字、重复目标、未解析引用、过满或过松盒子。Biber 日志没有 WARN 或 ERROR。饮水仿宋的部分作业有 fontspec 的 CJK 脚本标记提示，已查看实际中文代码字形和提取文本。15 个错误诊断包括不支持的引擎、撤销的选项、语言、主题、计数策略、非法布尔值、未知嵌套键、无效页边距与装订、插画比例、行距、配置时机、无编号标签和未知代码语言。
 

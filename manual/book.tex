@@ -1,12 +1,12 @@
 \usepackage{booktabs,tabularx}
 \VividSetup{
-  cover={image=figure/cover4.pdf,logo=figure/logo-blue.pdf,
+  cover={image=assets/figures/cover4.pdf,logo=assets/figures/logo-blue.pdf,
     subtitle={Bringing Color to Knowledge},email=sx12101184@qq.com},
-  part={image=figure/cov18.pdf,mini-toc=true}
+  part={image=assets/figures/cov18.pdf,mini-toc=true}
 }
 \author{雨霓同学 \& Azure1210}
 \date{2026}
-\addbibresource{reference.bib}
+\addbibresource{assets/reference.bib}
 \setcounter{tocdepth}{1}
 
 % Two editions share the diagrams, code, equations and exercise numbering.
@@ -15,7 +15,7 @@
 \newcommand{\guidechapter}[2]{\chapter{\GuideText{#1}{#2}}}
 \newcommand{\guidesection}[2]{\section{\GuideText{#1}{#2}}}
 \newcommand{\subhead}[2]{\subsection*{\GuideText{#1}{#2}}}
-\newcommand{\plate}[1]{\VividSetup{chapter={image=figure/#1.pdf}}}
+\newcommand{\plate}[1]{\VividSetup{chapter={image=assets/figures/#1.pdf}}}
 \newcommand{\noPlate}{\VividSetup{chapter={image={},page=1}}}
 \newenvironment{guidetable}[1]{%
   \par\medskip\begingroup\small\sffamily
@@ -27,33 +27,33 @@
 \begin{document}
 \maketitle
 \frontmatter
-\input{cha/xuzhang}
-\input{cha/credits}
+\input{manual/chapters/preface}
+\input{manual/chapters/credits}
 \plate{q2}
 \tableofcontents\thispagestyle{empty}
 \mainmatter
 \part[\GuideText{模板介绍}{Introducing VividBook}]{\GuideText{模板介绍}{Introducing VividBook}\label{part:book}}
 \plate{1210}
-\input{cha/start}
+\input{manual/chapters/start}
 \VividSetup{chapter={mini-toc=true}}
 \plate{q2}
-\input{cha/design}
+\input{manual/chapters/design}
 \plate{sd6}
-\input{cha/navigation}
+\input{manual/chapters/navigation}
 \noPlate
 \part[\GuideText{从几何到程序}{From geometry to code}]{\GuideText{从几何到程序}{From geometry to code}\label{part:science}}
 \plate{1210}
-\input{cha/cha}
+\input{manual/chapters/rotation}
 \noPlate
-\input{cha/teaching}
+\input{manual/chapters/teaching}
 \plate{sd6}
-\input{cha/code}
+\input{manual/chapters/code}
 \noPlate
-\input{cha/research}
+\input{manual/chapters/research}
 \appendix
 \plate{sd6}
 \VividSetup{chapter={mini-toc=false}}
-\input{cha/change}
+\input{manual/chapters/reference}
 \backmatter
 \plate{q2}
 \printbibliography[heading=vivid]

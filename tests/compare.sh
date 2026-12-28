@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # Optional press proofs. Run via "make compare" from the project root.
 set -euo pipefail
-mkdir -p build/comparison output/comparison
+mkdir -p build/comparison docs/comparison
 work=build/comparison
-dest=output/comparison
+dest=docs/comparison
 font=$(kpsewhich YinshuiHei-Bold.ttf || kpsewhich FandolHei-Bold.otf)
 roman=$(kpsewhich texgyreheros-bold.otf)
 paper='#E9EFF4'
@@ -17,8 +17,8 @@ render_page() {
 }
 pair() {
   local id=$1 title=$2 old=$3 new=$4
-  render_page VividBook.pdf "$old" "$work/old"
-  render_page output/pdf/VividBook-zh.pdf "$new" "$work/new"
+  render_page docs/pdf/VividBook-v6.pdf "$old" "$work/old"
+  render_page docs/pdf/VividBook-zh.pdf "$new" "$work/new"
   magick -size 1540x1144 "xc:$paper" \
     -font "$roman" -pointsize 24 -fill "$accent" -annotate +45+64 "$id" \
     -font "$font" -pointsize 30 -fill "$ink" -annotate +102+65 "$title" \

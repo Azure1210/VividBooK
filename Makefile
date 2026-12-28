@@ -1,4 +1,5 @@
 LATEXMK ?= latexmk
+PYTHON ?= python3
 FLAGS := -no-shell-escape -interaction=nonstopmode -file-line-error -halt-on-error
 xe := xelatex
 lua := lualatex
@@ -16,22 +17,22 @@ test-$(1): $$(addprefix build/$(1)/,$$(addsuffix .pdf,$$(TESTS)))
 build/$(1)/%.pdf: %.tex FORCE
 	$$(LATEXMK) $$(FLAGS) -$$($(1)) -outdir=build/$(1) $$<
 endef
-vpath %.tex . examples tests
+vpath %.tex manual examples tests
 $(foreach e,xe lua,$(eval $(call engine,$(e))))
 .PHONY: FORCE
 FORCE:
 
 preview:
 	$(LATEXMK) $(FLAGS) -xelatex -outdir=build/preview \
-	  -usepretex='\PassOptionsToClass{mode=draft}{vividbook}' VividBook.tex
+	  -usepretex="\PassOptionsToClass{mode=draft}{vividbook}" manual/VividBook.tex
 
 publish: xe
-	mkdir -p output/pdf
-	cp build/xe/VividBook.pdf output/pdf/VividBook-zh.pdf
-	cp build/xe/VividBook-en.pdf output/pdf/VividBook-en.pdf
+	mkdir -p docs/pdf
+	cp build/xe/VividBook.pdf docs/pdf/VividBook-zh.pdf
+	cp build/xe/VividBook-en.pdf docs/pdf/VividBook-en.pdf
 
 check: xe lua examples test-xe test-lua
-	python3 tests/check.py
+	$(PYTHON) tests/check.py
 
 clean:
 	@for dir in build/xe build/lua build/preview build/invalid build/comparison; do \

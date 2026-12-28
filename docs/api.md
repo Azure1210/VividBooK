@@ -1,6 +1,8 @@
 # VividBook 7.0 环境与 API
 
-先复制[中文示例](../examples/minimal-zh.tex)或[英文示例](../examples/minimal-en.tex)。下文中的代码均为对应位置的片段。仓库根目录的[完整手册入口](../VividBook.tex)与[共用导言区](../cha/book.tex)展示了加载顺序。
+从 V6 升级时，请先看 [V6 → V7 迁移指南](migration-v6-v7.md)，尤其是第 4 节的定理标题和标签写法。新书稿可从[无需图片和文献的入门示例](../README.md#排第一本书)开始。
+
+以下路径以仓库根目录为准。独立书稿需复制 [template](../template/) 中的全部文件，并按需带上图片与文献库。文献配置见[中文示例](../examples/minimal-zh.tex)或[英文示例](../examples/minimal-en.tex)。下文中的代码均为对应位置的片段。[中文手册入口](../manual/VividBook.tex)与[共用导言区](../manual/book.tex)展示了加载顺序。
 
 ## 1. 类选项
 
@@ -60,7 +62,7 @@
 - 使用 `\frontmatter`、`\mainmatter`、`\appendix`、`\backmatter` 划分书稿。`\chapter[短标题]{长标题}` 可缩短目录行与页眉。`\chapter*{题名}` 只排标题。`\VividUnnumberedChapter{题名}` 同时写入目录、书签和页眉。
 - `\tableofcontents`、`\listoffigures`、`\listoftables` 可分别调用。`\VividLists` 在当前位置依次排两份短清单，适合放在前言末尾。图表标签紧跟 `\caption`。
 - 在 `\chapter`、`\section` 后使用 `\label`。原生 `\part` 返回时已另起一页。如果还要准确引用分部封面的页码，应写 `\part[几何]{几何\label{part:geometry}}`。
-- `\ref` 只输出编号，`\autoref` 增加本地化类型并链接。`\autoref*` 输出无链接形式。`\eqref` 给公式编号加括号。`\VividText{warning}` 读取当前[词表](../vividbook-language.sty)。
+- `\ref` 只输出编号，`\autoref` 增加本地化类型并链接。`\autoref*` 输出无链接形式。`\eqref` 给公式编号加括号。`\VividText{warning}` 读取当前[词表](../template/vividbook-language.sty)。
 
 ## 3. 封面
 
@@ -69,7 +71,7 @@
 \author{雨霓同学 \and Azure1210}
 \date{2026}
 \VividSetup{cover={
-  style=auto,image=figure/cover4.pdf,logo=figure/logo-blue.pdf,
+  style=auto,image=assets/figures/cover4.pdf,logo=assets/figures/logo-blue.pdf,
   series={设计与实践},subtitle={从向量到运动},
   institution={出版工作室},edition={第一版},motto={从一幅图出发。}
 }}
@@ -184,8 +186,8 @@
 ### 标题签与装饰
 
 - 教学环境选 `style=tab` 可使用浮动标题签和末段花色。`corner` 使用左上角签与下方色块，`practice` 使用细边练习框，`marginal` 使用批注侧线。
-- 教学和装饰环境都可选 `floral` 双线点边框、`stars` 四角星花框或 `ribbon` 折角飘带。`stars` 和 `ornamental` 居中排印标题。`watermark=figure/keli.png` 添加淡色水印。草稿略去水印。`stars` 的续页仅保留侧边，首尾花饰分段绘制。
-- 启用 `boxes` 后，`\VividLabel{标题}`、`\VividLabel[stars]{标题}`、`\VividLabel[bars]{标题}` 分别使用重叠方块、双星和三横线标识。见[教学章节](../cha/teaching.tex)。
+- 教学和装饰环境都可选 `floral` 双线点边框、`stars` 四角星花框或 `ribbon` 折角飘带。`stars` 和 `ornamental` 居中排印标题。`watermark=assets/figures/keli.png` 添加淡色水印。草稿略去水印。`stars` 的续页仅保留侧边，首尾花饰分段绘制。
+- 启用 `boxes` 后，`\VividLabel{标题}`、`\VividLabel[stars]{标题}`、`\VividLabel[bars]{标题}` 分别使用重叠方块、双星和三横线标识。见[教学章节](../manual/chapters/teaching.tex)。
 
 ## 6. 源码与演示
 
@@ -247,7 +249,7 @@ latexmk -xelatex -no-shell-escape book.tex
 
 ~~~tex
 % 导言区，类选项已选择 bibliography=gb7714
-\addbibresource{reference.bib}
+\addbibresource{assets/reference.bib}
 % 正文
 参阅\cite{cn1,en1}。
 % 书末

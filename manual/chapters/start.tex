@@ -27,12 +27,12 @@
 
 \newpage
 \guidesection{从一个可验证的句子开始}{Start with a claim}
-\GuideText{把类文件和同目录的所有 \key{vividbook-*.sty} 放在书稿旁。
+\GuideText{把 \key{template/} 中的类文件和全部十个模块复制到书稿目录。
 将下面的内容保存为 \key{book.tex}。它包含一个带名字的定理、一条公式和一处可点击的引用。}
-{Place the class and all the \key{vividbook-*.sty} files beside your manuscript.
+{Copy the class and all ten modules from \key{template/} into your book directory.
 Save the following as \key{book.tex}. It contains a named theorem, a formula
 and a link back to the theorem.}
-\input{cha/start-\GuideLanguage}
+\input{manual/chapters/start-\GuideLanguage}
 \GuideText{声明语言后，章名、定理名和引用前缀自动采用同一套词表。
 建议让标签描述内容。将来即使调换两节的顺序，正文也无需改写章号。}
 {The language option sets the chapter name, theorem heading and reference prefix
@@ -59,13 +59,12 @@ latexmk -lualatex -no-shell-escape -outdir=build/lua book.tex
 {Insert a section and rebuild. Check the page numbers. A book with references also has a Biber log.}
 \end{enumerate}
 \begin{successbox}[title={\GuideText{在当前仓库试排}{Build this guide}}]
-\GuideText{运行 \key{make xe} 编译两种语言，用 \key{make preview} 跳过封面及篇章插画。
-根目录的同名 PDF 保存着项目原版，请保留输出目录。}
-{Run \key{make xe} for both editions or \key{make preview} for a draft without
-the jacket and chapter art. Keep the output directory to preserve the original
-PDF in the project root.}
+\GuideText{从仓库根目录运行 \key{make xe}，在 \key{build/xe/} 查看两种语言的手册。
+用 \key{make preview} 可跳过封面及篇章插画。}
+{From the repository root, run \key{make xe} to build both editions in
+\key{build/xe/}. Use \key{make preview} to skip the cover and chapter art.}
 \end{successbox}
-\GuideText{整书的导言区集中在入口文件和 \key{cha/book.tex} 中。
+\GuideText{整书的导言区集中在入口文件和 \key{manual/book.tex} 中。
 以 \cmd{input} 拆分章节，能让书稿、示例和测试共用一份源文件。}
-{The entry file and \key{cha/book.tex} share the preamble. With \cmd{input},
+{The entry file and \key{manual/book.tex} share the preamble. With \cmd{input},
 each chapter can serve as a manuscript, a working example and a test.}
