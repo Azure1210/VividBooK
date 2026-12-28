@@ -1,0 +1,88 @@
+\guidechapter{版心、主题与字体}{Pages, colour and type}\label{ch:design}
+\guidesection{从成品尺寸推算版心}{Choose a page size}
+\GuideText{这本手册用 A4。外侧留白为 \qty{20}{\milli\metre}，单面版的行宽为
+$210-2\times20=170$ 毫米。双面书加四毫米装订量，内侧留白增至二十四毫米。
+奇偶页的内侧会对调。}
+{This book is A4. With margins of \qty{20}{\milli\metre}, a one-sided line
+measures $210-2\times20=170$ millimetres. An extra four millimetres for
+binding gives a 24 millimetre inner margin. Inner margins alternate in a spread.}
+\begin{table}[ht]
+\caption{\GuideText{纸张与推荐场景}{Paper sizes and reading contexts}}\label{tab:paper}
+\begin{guidetable}{@{}l l Y@{}}
+\toprule
+\GuideText{选项}{Option}&\GuideText{尺寸}{Size} (mm)&\GuideText{用途}{Typical use}\\\midrule
+\guidepair{a4}{210 $\times$ 297 & \GuideText{讲义、带大表格的技术报告}{Handouts and large tables}}
+\guidepair{b5}{176 $\times$ 250 & \GuideText{教材、图文混排的专著}{Textbooks and monographs}}
+\guidepair{a5}{148 $\times$ 210 & \GuideText{随身笔记、短篇读物}{Notebooks and short texts}}
+\guidepair{tablet}{162 $\times$ 216 & \GuideText{纵向平板阅读，比例为 $3:4$}{Portrait tablets at $3:4$}}
+\bottomrule
+\end{guidetable}
+\end{table}
+
+\begin{codeblock}[language=latex,title={\GuideText{双面装订}{Bound edition}}]
+\documentclass[paper=b5,twoside,openright]{vividbook}
+\VividSetup{layout={margin=22mm,top=14mm,bottom=16mm,
+  binding=4mm,line-spacing=1.25}}
+\end{codeblock}
+\GuideText{\key{openright} 使章节从右页开始。由此产生的补白页没有页码和页眉。
+先设整体边距，再改上下边距。临时调整行距时，
+段末要在分组内结束。}{With \key{openright}, chapters start on a right-hand page.
+Inserted blanks carry neither folios nor running heads. Set the general margin
+before the top and bottom values. When changing line spacing locally,
+end the paragraph inside the group.}
+
+\newpage
+\guidesection{让颜色承担明确的任务}{Assign a role to each colour}
+\GuideText{经典主题用天蓝色标出标题，用粉色标出引用。配色 \key{theme} 与盒子主题
+\key{box-theme} 各自独立：后者可选 \key{classic}、\key{modern}、\key{textbook}、
+\key{ornate} 或 \key{minimal}，默认 \key{auto} 随配色联动。下列色卡直接读取七套配色，
+每行依次为主色、辅助色、强调色、浅底色和正文色。}
+{In the classic theme, blue marks headings and pink identifies links. Palette
+\key{theme} and box preset \key{box-theme} work independently: choose
+\key{classic}, \key{modern}, \key{textbook}, \key{ornate} or \key{minimal}, or
+leave \key{auto} to follow the palette. Each strip samples a live palette in the
+order primary, secondary, accent, surface and text.}
+
+\newcommand{\swatchrow}[1]{%
+  \par\noindent\begingroup\VividSetup{theme=#1}%
+  \makebox[.29\linewidth][l]{\small\sffamily\bfseries\color{VividPrimary}#1}%
+  \foreach \tone in {Primary,Secondary,Accent,Surface,Text}{%
+    \textcolor{Vivid\tone}{\rule[-.25em]{.134\linewidth}{1.05em}}\hfill}%
+  \par\endgroup}
+\medskip
+\swatchrow{classic}\swatchrow{azure}\swatchrow{emerald}\swatchrow{violet}
+\swatchrow{amber}\swatchrow{monochrome}\swatchrow{minimal}
+\medskip
+\begin{codeblock}[language=latex,title={\GuideText{一次局部主题切换}{A local theme switch}}]
+{\VividSetup{theme=emerald,box-theme=textbook}
+ \begin{theorem*}[title=Radius]
+   The distance from a point on a circle to its centre.
+ \end{theorem*}}
+\end{codeblock}
+{\VividSetup{theme=emerald,box-theme=textbook}
+\begin{theorem*}[title=Radius]
+The distance from a point on a circle to its centre.
+\end{theorem*}}
+
+\subhead{三层字体可以分别更换}{Choose each font layer separately}
+\GuideText{中文优先用饮水字库。西文与数学预设有
+\key{termes}、\key{libertinus} 或 \key{modern}。需要自行设置时，
+将相应层设为 \key{custom}。例如指定 \key{math-font=custom} 后，
+用 \cmd{setmathfont} 选择带数学表的 OpenType 字体。}
+{The automatic Chinese preset prefers Yinshui. Latin text and mathematics
+offer \key{termes}, \key{libertinus} and \key{modern}. Set any one layer to
+\key{custom} to take control. For example, after \key{math-font=custom},
+use \cmd{setmathfont} to select an OpenType maths font.}
+
+\begin{codeblock}[language=latex,title={\GuideText{独立选择数学字体}{Setting the mathematics font}}]
+\documentclass[theme=classic,font=termes,math-font=custom]{vividbook}
+\setmathfont{texgyrepagella-math.otf}
+\end{codeblock}
+\begin{decorativebox}[title={\GuideText{对照字形}{Compare the shapes}}]
+\GuideText{更换数学字体后，可以先检查拉丁字母、粗体向量、希腊字母和定界符，再检查公式编号与正文的基线。}
+{After changing the mathematics font, check Latin letters, bold vectors, Greek symbols and delimiters. Compare the baseline of an equation number with the surrounding text.}
+\[
+  \symbf{u}=(\cos\theta,\sin\theta)^{\mathsf T},\qquad
+  \lVert\symbf{u}\rVert_2=\sqrt{\cos^2\theta+\sin^2\theta}=1 .
+\]
+\end{decorativebox}

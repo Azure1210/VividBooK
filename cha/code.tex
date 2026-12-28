@@ -1,0 +1,56 @@
+\guidechapter{从算式到程序}{From formula to program}\label{ch:program}
+\guidesection{用程序检验等距性}{Test the isometry}
+\GuideText{将式~\eqref{eq:rotation} 的两行直接翻译成程序。第四至第六行使用同一对原始坐标。
+最后两行检验\autoref{thm:norm}。}
+{Translate the two rows of \eqref{eq:rotation} into a function. Lines four to
+six use the same input coordinates. The last two lines test \autoref{thm:norm}.}
+\begin{codeblock}[
+  language=python,title={rotate.py},line-numbers=true,
+  highlight-lines={2,4-6},theme=dark]
+from math import cos, sin, hypot, isclose, pi
+# 逆时针旋转 / Counterclockwise rotation
+def rotate(x, y, angle):
+    c, s = cos(angle), sin(angle)
+    return (c * x - s * y,
+            s * x + c * y)
+
+x, y = rotate(3, 4, pi / 2)
+assert isclose(hypot(x, y), 5)
+\end{codeblock}
+\begin{remark}
+\GuideText{浮点数可能带有舍入误差。这里比较的是近似相等。还需检查坐标，
+因为顺时针旋转也会保持长度。}
+{Floating point results can include rounding error, so the test uses approximate
+equality. Check the coordinates too. A clockwise turn also preserves length.}
+\end{remark}
+
+\newpage
+\guidesection{源码展示与可执行演示}{Source and live output}
+\GuideText{\key{codeblock} 和 \key{terminal} 逐字展示源码。下面的赋值语句会印在纸上，
+不会修改书稿。行号从一开始，折行不增加编号。}
+{Both \key{codeblock} and \key{terminal} show literal input. The assignment
+below is printed and leaves the manuscript untouched. Wrapped lines retain their source number.}
+\begin{codeblock}[language=latex,title={\GuideText{只展示}{Source only}},line-numbers=false]
+\setcounter{chapter}{99}
+\end{codeblock}
+
+\GuideText{需要展示排版效果时，将可信的片段放进 \key{latexdemo}。
+同一份内容先以源码排印，再由当前引擎执行一次。}
+{For a live example, place trusted material in \key{latexdemo}.
+The engine shows the source, then processes the same material once.}
+\begin{latexdemo}[title={\GuideText{内积与长度}{Inner product and length}}]
+\[
+  \langle (3,4),(3,4)\rangle = 3^2+4^2 = 25 .
+\]
+\end{latexdemo}
+
+\subhead{为读者标记关键行}{Direct attention to selected lines}
+\begin{codeblock}[language=latex,title={\GuideText{深色窗口的配置}{Dark window options}}]
+\begin{codeblock}[language=python,title={rotate.py},
+  theme=dark,line-numbers=true,highlight-lines={2,4-6}]
+\end{codeblock}
+\GuideText{代码结束后另起一行写 \cmd{end}\key{\{codeblock\}}。
+\key{language=text} 关闭词法着色。终端默认用深色背景，不显示行号。}
+{Put the source after this opening line. End with \cmd{end}\key{\{codeblock\}}
+on a separate line. Use \key{language=text} to disable syntax colours.
+Terminals default to a dark background without line numbers.}

@@ -1,0 +1,242 @@
+%% VividBook — LPPL 1.3c or later
+\ProvidesExplPackage{vividbook-code}{2026-12-26}{7.0}{Unicode source and opt-in demonstrations}
+\RequirePackage{fvextra}
+\str_new:N \l__vivid_code_language_str
+\str_new:N \l__vivid_code_theme_str
+\tl_new:N \l__vivid_code_title_tl
+\tl_new:N \l__vivid_code_lines_tl
+\bool_new:N \l__vivid_code_numbers_bool
+\bool_new:N \l__vivid_terminal_bool
+% Classic editor chrome, independent of the verbatim capture path.
+\bool_new:N \l__vivid_demo_bool
+\cs_new_protected:Npn \__vivid_window_dots:
+  {
+    \tikz[baseline=-.05em,x=\vivid_dim:n{window-dot},y=\vivid_dim:n{window-dot}]
+      {
+        \fill[VividWindowRed]   (0,1)circle[radius=1];
+        \fill[VividWindowGold]  (2.8,1)circle[radius=1];
+        \fill[VividWindowGreen] (5.6,1)circle[radius=1];
+      }
+  }
+\cs_new_protected:Npn \__vivid_window_header:
+  {
+    \bool_if:NTF \l__vivid_terminal_bool
+      {
+        \vivid_symbol:n{code}\hfill\texttt{\l__vivid_code_title_tl}
+        \hfill\vivid_symbol:n{close}\par
+        {\centering\footnotesize\color{VividComment}\vivid_text:n{menu}\par}
+      }
+      {\__vivid_window_dots:\hfill\l__vivid_code_title_tl}
+  }
+\cs_new_protected:Npn \__vivid_window_style:
+  {
+    \bool_if:NT \l__vivid_classic_bool
+      {
+        \tcbset{
+          top=\vivid_dim:n{padding},bottom=\vivid_dim:n{padding},
+          fonttitle=\normalfont\small,title=\__vivid_window_header:,
+          toptitle=1.5pt,bottomtitle=1.5pt
+        }
+        \bool_if:NTF \l__vivid_demo_bool
+          {
+            \tcbset{
+              notitle,borderline={1.2pt}{0pt}{VividText!80},
+              colbacklower=VividCanvas,
+              segmentation~style={draw=VividSource,dashed,line~width=\vivid_dim:n{rule}}
+            }
+          }
+          {
+            \bool_if:NTF \l__vivid_terminal_bool
+              { \tcbset{colbacktitle=VividCanvas} }
+              {
+                \tcbset{
+                  title~style={top~color=VividBar!65!VividBackground,
+                    bottom~color=VividBar!84!VividText},
+                  shadow={2pt}{-2pt}{0pt}{VividText!21!VividBackground}
+                }
+              }
+          }
+      }
+  }
+\keys_define:nn {vividbook/source}
+  {
+    language .choices:nn = {text,python,shell,bash,latex,c,cpp,java,javascript,
+      typescript,rust,go,html,css,sql,json,nginx,vim}
+      { \str_set_eq:NN \l__vivid_code_language_str \l_keys_choice_str },
+    title .tl_set:N = \l__vivid_code_title_tl,
+    line-numbers .bool_set:N = \l__vivid_code_numbers_bool,
+    highlight-lines .tl_set:N = \l__vivid_code_lines_tl,
+    theme .choices:nn = {dark,light}
+      { \str_set_eq:NN \l__vivid_code_theme_str \l_keys_choice_str }
+  }
+
+% Match a single verbatim line. The replacement only adds colour groups.
+% Never re-tokenize input or turn a matched command name into a control sequence.
+\regex_const:Nn \c__vivid_python_regex
+  { \x{23}.* | "[^"]*" | '[^']*' | \b(?:def|class|import|from|as|return|yield|for|while|in|not|and|or|is|if|elif|else|assert|True|False|None|print|with|try|except|raise|lambda|pass|async|await|break|continue)\b }
+\regex_const:Nn \c__vivid_c_regex
+  { //.* | "[^"]*" | '[^']*' | \b(?:class|public|private|export|import|from|static|void|int|float|double|char|bool|const|let|function|fn|struct|enum|new|if|else|for|while|switch|case|var|return|throw|try|catch|break|continue|include|using|namespace|package|func|mut|pub|true|false|null|async|await|interface|type)\b }
+\regex_const:Nn \c__vivid_shell_regex
+  { \x{23}.* | "[^"]*" | '[^']*' | \b(?:cd|echo|export|if|then|fi|for|in|do|done|set|make|latexmk|xelatex|lualatex|biber|server|location|listen|return|let|endfunction|function|syntax)\b }
+\regex_const:Nn \c__vivid_latex_regex { \x{25}.* | \x{5C}[a-zA-Z@]+ }
+\regex_const:Nn \c__vivid_sql_regex
+  { \-\-.* | "[^"]*" | '[^']*' | \b(?:SELECT|FROM|AS|WHERE|GROUP|BY|ORDER|INSERT|UPDATE|INTO|JOIN|ON|AND|OR|NULL|select|from|as|where|order|by|insert|into|join|on|and|or|null)\b }
+\regex_const:Nn \c__vivid_html_regex { "[^"]*" | '[^']*' | </?[a-zA-Z][\w\-]* | \b(?:color|font|margin|display|padding|background)\b }
+\regex_new:N \l__vivid_syntax_regex
+\tl_new:N \l__vivid_source_line_tl
+\cs_new_protected:Npn \__vivid_token:n #1
+  {
+    \regex_match:nnTF { \A (?: \x{23} | \x{25} | // | \-\- ) } {#1}
+      { \textcolor{VividComment}{#1} }
+      {
+        \regex_match:nnTF { \A ["'] } {#1}
+          { \textcolor{VividString}{#1} }
+          { \textcolor{VividKeyword}{#1} }
+      }
+  }
+\cs_new_protected:Npn \__vivid_format_line:n #1
+  {
+    \tl_set:Nn \l__vivid_source_line_tl {#1}
+    \regex_replace_all:NnN \l__vivid_syntax_regex
+      { \c{__vivid_token:n}\cB\{\0\cE\} } \l__vivid_source_line_tl
+    \tl_use:N \l__vivid_source_line_tl
+  }
+\cs_new_protected:Npn \__vivid_code_colors:
+  {
+    \str_if_eq:VnTF \l__vivid_code_theme_str {dark}
+      {
+        \colorlet{VividSource}{VividLight}
+        \colorlet{VividCanvas}{VividNight}
+        \colorlet{VividBar}{VividNight!87!VividLight}
+        \colorlet{VividSelected}{VividNight!79!VividLight}
+        \colorlet{VividComment}{VividLight!73!VividNight}
+        \colorlet{VividKeyword}{VividSignal}
+        \colorlet{VividString}{VividLight!78!VividSecondary}
+      }
+      {
+        \colorlet{VividSource}{VividText}
+        \colorlet{VividCanvas}{VividSurface}
+        \colorlet{VividBar}{VividBorder!58!VividBackground}
+        \colorlet{VividSelected}{VividPrimary!15!VividBackground}
+        \colorlet{VividComment}{VividMuted}
+        \colorlet{VividKeyword}{VividPrimary}
+        \colorlet{VividString}{VividAccent}
+      }
+  }
+\cs_new_protected:Npn \__vivid_code_setup:nn #1#2
+  {
+    \bool_set:Nn \l__vivid_demo_bool {\str_if_eq_p:nn{#1}{demo}}
+    \bool_set_false:N \l__vivid_terminal_bool
+    \bool_set_true:N \l__vivid_break_bool
+    \keys_set:nn {vividbook/source}
+      {language=text,line-numbers=true,theme=light,highlight-lines={},title=\vivid_text:n{code}}
+    \str_case:nn {#1}
+      {
+        {terminal}{
+          \bool_set_true:N \l__vivid_terminal_bool
+          \keys_set:nn{vividbook/source}
+            {language=shell,title=\vivid_text:n{terminal},theme=dark,line-numbers=false} }
+        {demo}{ \keys_set:nn{vividbook/source}{language=latex} }
+      }
+    \keys_set:nn {vividbook/source}{#2}
+    \__vivid_code_colors:
+    \bool_if:NT \l__vivid_classic_bool
+      {
+        \str_if_eq:VnTF \l__vivid_code_theme_str {dark}
+          {
+            \bool_if:NF \l__vivid_terminal_bool {\colorlet{VividCanvas}{VividWindowDark}}
+            \colorlet{VividBar}{VividCanvas}
+            \colorlet{VividSelected}{VividCanvas!82!VividLight}
+            \colorlet{VividComment}{VividSky!30!VividLight}
+          }
+          {
+            \colorlet{VividCanvas}{VividWindowLight}
+            \colorlet{VividBar}{VividWindowLight}
+            \colorlet{VividKeyword}{VividCodeInk}
+            \colorlet{VividComment}{VividInformation}
+            \colorlet{VividString}{VividSecondary}
+          }
+      }
+    \colorlet{VividBoxColor}{VividPrimary}
+    \str_if_eq:VnF \l__vivid_code_language_str {text}
+      {
+        \str_case:VnF \l__vivid_code_language_str
+          {
+            {python}{\cs_set_eq:NN \l__vivid_syntax_regex \c__vivid_python_regex}
+            {latex}{\cs_set_eq:NN \l__vivid_syntax_regex \c__vivid_latex_regex}
+            {sql}{\cs_set_eq:NN \l__vivid_syntax_regex \c__vivid_sql_regex}
+            {html}{\cs_set_eq:NN \l__vivid_syntax_regex \c__vivid_html_regex}
+            {css}{\cs_set_eq:NN \l__vivid_syntax_regex \c__vivid_html_regex}
+          }
+          {
+            \exp_args:NnV \clist_if_in:nnTF {bash,shell,nginx,vim}\l__vivid_code_language_str
+              { \cs_set_eq:NN \l__vivid_syntax_regex \c__vivid_shell_regex }
+              { \cs_set_eq:NN \l__vivid_syntax_regex \c__vivid_c_regex }
+          }
+        \cs_set_eq:NN \FancyVerbFormatText \__vivid_format_line:n
+      }
+    \renewcommand\theFancyVerbLine
+      { \textcolor{VividComment}{\sffamily\scriptsize\arabic{FancyVerbLine}} }
+    \fvset{breaklines=true,breakanywhere=true,breakautoindent=true,
+      tabsize=4,obeytabs=true,listparameters={\topsep=0pt\partopsep=0pt},firstnumber=1,commandchars=none,commentchar=none,
+      mathescape=false,formatcom={\vivid_type:n{code}\color{VividSource}},
+      highlightcolor=VividSelected,numbersep=\vivid_dim:n{padding}}
+    \bool_if:NTF \l__vivid_code_numbers_bool
+      { \fvset{numbers=left,xleftmargin=\vivid_dim:n{code-gutter}} }
+      { \fvset{numbers=none,xleftmargin=0pt} }
+    \exp_args:Ne \fvset {highlightlines={\exp_not:V \l__vivid_code_lines_tl}}
+  }
+\cs_new_protected:Npn \__vivid_code_header:
+  {
+    \bool_if:NT \l__vivid_terminal_bool { {\mdseries\ttfamily>\_}\enspace }
+    \l__vivid_code_title_tl
+    \str_if_eq:VnF \l__vivid_code_language_str {text}
+      { \hfill{\mdseries\ttfamily\footnotesize\str_use:N\l__vivid_code_language_str} }
+  }
+\tcbset{vivid/source/.style={
+  vivid/base,colback=VividCanvas,colbacktitle=VividBar,coltitle=VividSource,
+  colupper=VividSource,fonttitle=\vivid_type:n{label},title=\__vivid_code_header:,
+  toptitle=.55\vivid_dim:n{padding},bottomtitle=.55\vivid_dim:n{padding},
+  collower=VividText,colbacklower=VividBackground,bicolor,
+  segmentation~style={draw=VividBorder,line~width=\vivid_dim:n{rule}},
+  code={\__vivid_window_style:}
+}}
+% Peek with an active line ending, so a missing optional argument never
+% consumes the first source line. Restore normal line endings for multiline keys.
+\cs_new_protected:Npn \__vivid_scan:n #1
+  {
+    \VerbatimEnvironment
+    \char_set_catcode_active:n {13}
+    \peek_charcode:NTF [
+      { \char_set_catcode_end_line:n {13} \__vivid_start:nw{#1} }
+      { \char_set_catcode_end_line:n {13} \__vivid_start:nw{#1}[] }
+  }
+\cs_new_protected:Npn \__vivid_start:nw #1[#2]
+  {
+    \__vivid_code_setup:nn{#1}{#2}
+    \str_if_eq:nnTF {#1}{demo}
+      { \begin{VerbatimBuffer}[afterbuffer=\__vivid_demo:] }
+      { \begin{tcolorbox}[vivid/source]\begin{Verbatim} }
+  }
+\clist_map_inline:nn {codeblock,terminal}
+  {
+    \NewDocumentEnvironment{#1}{}
+      { \__vivid_scan:n{#1} }
+      { \end{Verbatim}\end{tcolorbox} }
+  }
+% The single execution path is deliberately confined to this separate environment.
+\cs_new_protected:Npn \__vivid_demo:
+  {
+    \begin{tcolorbox}[vivid/source]
+      \VerbatimInsertBuffer
+      \tcblower
+      \bool_if:NF\l__vivid_classic_bool
+        {{\vivid_type:n{label}\color{VividPrimary}\vivid_text:n{result}\par}\smallskip}
+      \bool_if:NT\l__vivid_classic_bool{\color{VividSource}}
+      \InsertBuffer
+    \end{tcolorbox}
+  }
+\NewDocumentEnvironment{latexdemo}{}
+  { \__vivid_scan:n{demo} }
+  { \end{VerbatimBuffer} }
+\endinput

@@ -1,0 +1,67 @@
+\documentclass[language=en,code,boxes=false,theorems=none,paper=a5,theme=classic]{vividbook}
+\newcounter{runs}
+\begin{document}
+\chapter{Verbatim and live examples}
+\begin{codeblock}[language=latex]
+\errmessage{Verbatim input executed}
+\stepcounter{runs}
+% 中文注释 # ~ & { } $ ^ _
+\end{codeblock}
+\begin{latexdemo}[theme=dark]
+\stepcounter{runs}
+Result $\sqrt{16}=4$.
+\end{latexdemo}
+\ifnum\value{runs}=1\else\errmessage{Demo execution count}\fi
+\begin{terminal}
+$ echo "中文与 English"
+\end{terminal}
+\begin{codeblock}[language=javascript,line-numbers=false]
+const greeting = "Hello, world!";
+\end{codeblock}
+\newpage
+\begin{codeblock}[theme=dark,language=python,title={Multiline source},highlight-lines={2,4-6,29-36}]
+# STARTLIST
+from math import sin, cos, hypot, pi
+# 中文注释
+def rotate(x, y, angle):
+    c, s = cos(angle), sin(angle)
+    return c*x - s*y, s*x + c*y
+
+def distance(x, y):
+    return hypot(x, y)
+
+def trajectory(x, y, count):
+    for i in range(count):
+        yield rotate(x, y, i * 2*pi/count)
+
+angles = [
+    0,
+    pi/6,
+    pi/4,
+    pi/3,
+    pi/2,
+    pi,
+    3*pi/2,
+    2*pi,
+]
+for angle in angles:
+    x, y = rotate(3, 4, angle)
+    print(x, y)
+
+# Long lines in a block should wrap cleanly even if the text contains a very_long_identifier_with_no_spaces_that_crosses_the_normal_right_hand_boundary
+def record(x, y):
+    return {
+        "x": x,
+        "y": y,
+        "r": distance(x, y),
+    }
+
+data = [
+    record(x, y)
+    for x, y in trajectory(3, 4, 8)
+]
+for row in data:
+    print(row["r"])
+# ENDLIST
+\end{codeblock}
+\end{document}

@@ -1,0 +1,25 @@
+\guidechapter{从封面到目录}{Covers and navigation}\label{ch:navigation}
+\guidesection{选择封面构图}{Frame the cover}
+\GuideText{在 \cmd{maketitle} 前填写标题与作者。自动模式会在没有图片时使用文字封面。
+\key{style=full} 将图片铺到纸边，并给文字加深色底。如需居中的学术封面，选择
+\key{style=academic}。多位作者以 \cmd{and} 分隔。}
+{Set the title and author before \cmd{maketitle}. Automatic mode falls back to
+type when there is no image. The \key{full} option extends the picture to the
+trim and places text on dark panels. Choose \key{academic} for a centred title.
+Separate authors with \cmd{and}.}
+\begin{codeblock}[language=latex,title={\GuideText{配置原版插画}{Use the original artwork}}]
+\title{VividBook 7.0}
+\author{雨霓同学 \and Azure1210}
+\VividSetup{
+  cover={image=figure/cover4.pdf,logo=figure/logo-blue.pdf},
+  part={image=figure/cov18.pdf,mini-toc=true},
+  chapter={image=figure/1210.pdf,mini-toc=true}}
+\end{codeblock}
+\guidesection{安排导航}{Keep the reader oriented}
+\GuideText{总目录放在 \cmd{frontmatter} 内，正文从 \cmd{mainmatter} 开始。
+经典分部页列章和节，章内目录只列节。章图采用居中裁剪。
+关闭章图用 \key{chapter=\{image=\{\}\}}。}
+{Put the contents in \cmd{frontmatter} and start the numbered text with
+\cmd{mainmatter}. Classic part pages list chapters and sections. Chapter lists show sections only. Pictures are
+cropped about their centre. Clear a chapter plate with
+\key{chapter=\{image=\{\}\}}.}

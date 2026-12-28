@@ -1,0 +1,420 @@
+%% VividBook — LPPL 1.3c or later
+\ProvidesExplPackage{vividbook-design}{2026-12-26}{7.0}{Colour, type and spacing}
+\RequirePackage{xcolor}
+
+% All palettes use the same roles, including dark panels and print greys.
+\clist_const:Nn \c__vivid_roles_clist
+  { Primary,Secondary,Accent,Background,Surface,Text,Muted,Border,
+    Success,Warning,Danger,Information,Night,Light,Signal }
+\cs_new_protected:Npn \__vivid_palette:n #1
+  {
+    \clist_set:Nn \l_tmpa_clist {#1}
+    \clist_map_inline:Nn \c__vivid_roles_clist
+      {
+        \clist_pop:NN \l_tmpa_clist \l_tmpa_tl
+        \exp_args:NnnV \definecolor {Vivid##1}{HTML}\l_tmpa_tl
+      }
+  }
+\cs_new_protected:Npn \__vivid_apply_theme:
+  {
+    \str_case:Vn \l__vivid_theme_str
+      {
+        {classic} { \__vivid_palette:n
+          {009FE5,009F97,F46966,FFFFFF,FAFAFA,111111,626262,92DAF3,
+           00875E,C56400,E33D4E,0073BA,2C3133,FAFAFA,FFAD44} }
+        {azure} { \__vivid_palette:n
+          {15558B,006D70,AD492D,FFFFFF,F0F5FA,192B3D,52677B,C9D7E3,
+           146747,905002,AA3541,175D98,102840,EAF6FF,FFBA65} }
+        {emerald} { \__vivid_palette:n
+          {006452,285479,A34D20,FFFFFF,EEF6F2,192F2D,4F6862,C6DCD2,
+           236232,8C5309,A73542,285C88,0F3734,E6FAF3,FFBF74} }
+        {violet} { \__vivid_palette:n
+          {604595,24636F,AE395D,FFFFFF,F5F2FA,29253C,665E79,D9D1E7,
+           11694D,8B5105,A5314D,4B549C,292340,F9F3FF,FFC38D} }
+        {amber} { \__vivid_palette:n
+          {974211,236465,893351,FFFFFF,FBF4EB,362A24,705F54,E3D5C6,
+           306437,875403,A2313D,285C77,38291F,FFF7E9,FFD180} }
+        {monochrome} { \__vivid_palette:n
+          {171717,333333,444444,FFFFFF,F4F4F4,111111,505050,CACACA,
+           373737,313131,151515,404040,191919,FFFFFF,DADADA} }
+        {minimal} { \__vivid_palette:n
+          {26374B,364D59,4A5465,FFFFFF,FAFAFA,191C21,535E68,D6DADC,
+           32554C,69512F,723F42,35546C,252E37,F6F7F8,DADFE1} }
+      }
+    % Decorative inks are kept separate from running text and links.
+    \colorlet{VividLink}{VividPrimary}
+    \colorlet{VividSky}{VividPrimary}
+    \colorlet{VividMint}{VividSecondary}
+    \colorlet{VividPink}{VividAccent}
+    \colorlet{VividGold}{VividWarning}
+    \colorlet{VividIndigo}{VividInformation}
+    \colorlet{VividPlum}{VividSecondary}
+    \colorlet{VividJacketBand}{VividSurface}
+    \colorlet{VividHeart}{VividDanger}
+    \colorlet{VividWindowRed}{VividDanger}
+    \colorlet{VividWindowGold}{VividWarning}
+    \colorlet{VividWindowGreen}{VividSuccess}
+    \colorlet{VividWindowDark}{VividNight}
+    \colorlet{VividWindowLight}{VividSurface}
+    \colorlet{VividCodeInk}{VividAccent}
+    \str_if_eq:VnT \l__vivid_theme_str {classic}
+      {
+        \definecolor{VividSky}{HTML}{00AEF7}
+        \definecolor{VividLink}{HTML}{CC0863}
+        \definecolor{VividMint}{HTML}{65EEDE}
+        \definecolor{VividPink}{HTML}{E52991}
+        \definecolor{VividGold}{HTML}{FF8618}
+        \definecolor{VividIndigo}{HTML}{3135DD}
+        \definecolor{VividPlum}{HTML}{632779}
+        \definecolor{VividJacketBand}{HTML}{F5FAF6}
+        \definecolor{VividHeart}{HTML}{F01423}
+        \definecolor{VividWindowRed}{HTML}{F4605A}
+        \definecolor{VividWindowGold}{HTML}{F4BB39}
+        \definecolor{VividWindowGreen}{HTML}{50C94A}
+        \definecolor{VividWindowDark}{HTML}{37383A}
+        \definecolor{VividWindowLight}{HTML}{EFEFEF}
+        \definecolor{VividCodeInk}{HTML}{B54219}
+      }
+  }
+\__vivid_apply_theme:
+\cs_new:Npn \vivid_dim:n #1 { \use:c { l__vivid_#1_dim } }
+\cs_new:Npn \vivid_type:n #1 { \tl_use:c { l__vivid_#1_type_tl } }
+\cs_new_protected:Npn \__vivid_size:nn #1#2
+  {
+    \dim_new:c {l__vivid_#1_dim}
+    \keys_define:nn { vividbook / design }
+      { #1 .dim_set:c = {l__vivid_#1_dim}, #1 .initial:n = {#2} }
+  }
+\cs_new_protected:Npn \__vivid_font:nn #1#2
+  {
+    \tl_new:c {l__vivid_#1_type_tl}
+    \keys_define:nn { vividbook / design }
+      { #1-font .tl_set:c = {l__vivid_#1_type_tl}, #1-font .initial:n = {#2} }
+  }
+\__vivid_size:nn {rule}          {.55pt}
+\__vivid_size:nn {stripe}        {2pt}
+\__vivid_size:nn {radius}        {3pt}
+\__vivid_size:nn {padding}       {10pt}
+\__vivid_size:nn {box-gap}       {9pt}
+\__vivid_size:nn {icon}          {11pt}
+\__vivid_size:nn {shadow}        {0pt}
+\__vivid_size:nn {ornament}      {17pt}
+\__vivid_size:nn {head-height}   {17pt}
+\__vivid_size:nn {head-gap}      {4mm}
+\__vivid_size:nn {foot-gap}      {9mm}
+\__vivid_size:nn {chapter-gap}   {14pt}
+\__vivid_size:nn {section-before}{16pt}
+\__vivid_size:nn {section-after} {7pt}
+\__vivid_size:nn {toc-gap}       {3pt}
+\__vivid_size:nn {code-gutter}   {2.3em}
+\__vivid_size:nn {heading-top}   {0pt}
+\__vivid_size:nn {break-pad}     {3pt}
+\__vivid_font:nn {contents} {\normalfont\linespread{1.12}\small\sffamily}
+\__vivid_font:nn {subtitle} {\sffamily\Large}
+\__vivid_font:nn {author}   {\sffamily\large\bfseries}
+\__vivid_font:nn {display} { \sffamily\bfseries }
+\__vivid_font:nn {cover}   { \vivid_type:n{display}\linespread{1}\fontsize{40}{47}\selectfont }
+\__vivid_font:nn {part}    { \vivid_type:n{display}\linespread{1}\fontsize{29}{36}\selectfont }
+\__vivid_font:nn {chapter} { \vivid_type:n{display}\linespread{1}\fontsize{24}{31}\selectfont }
+\__vivid_font:nn {section} { \vivid_type:n{display}\Large }
+\__vivid_font:nn {subsection} { \vivid_type:n{display}\large }
+\__vivid_font:nn {label}   { \vivid_type:n{display}\small }
+\__vivid_font:nn {box}     { \vivid_type:n{display}\normalsize }
+\__vivid_font:nn {running} { \sffamily\footnotesize }
+\__vivid_font:nn {code}    { \small\ttfamily }
+% Fractional heights scale with the final type area, including binding settings.
+\cs_new:Npn \vivid_art_height:n #1
+  {
+    \str_if_eq:eeTF {\tl_use:c{l__vivid_#1_height_tl}} {auto}
+      {.5\paperwidth}
+      {\tl_use:c{l__vivid_#1_height_tl}\textheight}
+  }
+\cs_new_protected:Npn \__vivid_art_height:nn #1#2
+  {
+    \tl_new:c {l__vivid_#1_height_tl}
+    \keys_define:nn { vividbook / design }
+      {
+        #1-height .code:n = {
+          \fp_compare:nTF { 0 < ##1 <= .6 }
+            { \tl_set:ce {l__vivid_#1_height_tl} {\fp_eval:n{##1}} }
+            { \msg_error:nnn{vividbook}{art-height}{##1} }
+        },
+        #1-height .initial:n = #2
+      }
+  }
+\msg_new:nnn {vividbook}{art-height}
+  { Invalid~illustration~height~'#1'.~Use~a~fraction~above~0~and~up~to~0.6. }
+\__vivid_art_height:nn {chapter}{.17}
+\__vivid_art_height:nn {part}{.32}
+\__vivid_size:nn {title-arc} {15pt}
+\__vivid_size:nn {title-rule} {2pt}
+\__vivid_size:nn {title-inset} {.155\paperwidth}
+\__vivid_size:nn {cover-strip} {.043\paperheight}
+\__vivid_size:nn {tab-inset} {10pt}
+\__vivid_size:nn {tab-pad} {8pt}
+\__vivid_size:nn {tab-overlap} {8pt}
+\__vivid_size:nn {corner-mark} {6pt}
+\__vivid_size:nn {window-dot} {4pt}
+\bool_if:NT \l__vivid_classic_bool
+  {
+    \keys_set:nn {vividbook/design}
+      {
+        rule=.5pt,padding=12pt,box-gap=10pt,foot-gap=12mm,
+        display-font={\rmfamily\bfseries},
+        cover-font={\rmfamily\bfseries\linespread{1.05}\Huge},
+        subtitle-font={\rmfamily\bfseries\Large},
+        author-font={\rmfamily\normalsize},
+        part-font={\rmfamily\bfseries\huge},
+        chapter-font={\rmfamily\bfseries\huge},
+        section-font={\rmfamily\bfseries\Large},
+        subsection-font={\rmfamily\bfseries\large},
+        running-font={\rmfamily\normalsize},
+        contents-font={\normalfont\linespread{1.17}\normalsize},
+        chapter-gap=14pt
+      }
+    % The repository's 2:1 banners fit exactly across the sheet by default.
+    \tl_set:Nn \l__vivid_chapter_height_tl {auto}
+  }
+\keys_define:nn { vividbook }
+  {
+    design .code:n = \keys_set:nn {vividbook/design}{#1},
+    design / head-height .usage:n = preamble,
+    design / head-gap .usage:n = preamble,
+    design / foot-gap .usage:n = preamble
+  }
+\cs_new_protected:Npn \vivid_rule:n #1
+  { \par{\color{#1}\hrule height \vivid_dim:n{rule}} }
+\cs_new_protected:Npn \vivid_dash:
+  {
+    \str_if_eq:VnF \l__vivid_theme_str {minimal}
+      { \textcolor{VividAccent}{\rule[.3em]{\vivid_dim:n{ornament}}{\vivid_dim:n{stripe}}}\enspace }
+  }
+
+% Resolve auto at the point of use, including inside a local palette change.
+\cs_new:Npn \vivid_effective_box_theme:
+  {
+    \str_if_eq:VnTF \l__vivid_box_theme_str {auto}
+      { \str_case:VnF \l__vivid_theme_str
+          { {classic}{classic} {minimal}{minimal} } {modern} }
+      { \str_use:N \l__vivid_box_theme_str }
+  }
+\clist_const:Nn \c__vivid_box_styles_clist
+  {band,quiet,outline,ruled,ornamental,tab,corner,practice,marginal,floral,stars,ribbon}
+\prop_const_from_keyval:Nn \c__vivid_box_roles_prop
+  {
+    theorem=statement, lemma=statement, proposition=statement, corollary=statement,
+    axiom=statement, postulate=statement,
+    definition=definition, assumption=definition, property=definition,
+    example=example, exercise=practice, problem=practice,
+    remark=commentary, note=commentary, introduction=commentary,
+    conclusion=commentary, summary=commentary,
+    proof=qed, solution=qed,
+    infobox=callout, successbox=callout, warningbox=callout, dangerbox=callout,
+    decorativebox=decorative
+  }
+\prop_new:N \l__vivid_box_overrides_prop
+\keys_define:nn {vividbook}
+  {
+    box-style .code:n = \keys_set:nn {vividbook/box-style}{#1},
+    box-style .value_required:n = true
+  }
+\clist_map_inline:nn {statement,definition,example,practice,commentary,callout,decorative}
+  {
+    \keys_define:nn {vividbook/box-style}
+      {
+        #1 .choices:en = {auto,\c__vivid_box_styles_clist}
+          {
+            \str_if_eq:VnTF \l_keys_choice_str {auto}
+              { \prop_remove:Nn \l__vivid_box_overrides_prop {#1} }
+              { \prop_put:NnV \l__vivid_box_overrides_prop {#1} \l_keys_choice_str }
+          }
+      }
+  }
+
+% The modern defaults also supply the semantic colours for minimal.
+% A theme may refine an entire role, then individual members of that role.
+\prop_const_from_keyval:Nn \c__vivid_box_presets_prop
+  {
+    statement  = {style=band,color=VividPrimary},
+    definition = {style=quiet,color=VividSecondary},
+    example    = {style=outline,color=VividAccent},
+    practice   = {style=outline,color=VividAccent},
+    commentary = {style=quiet,color=VividSecondary},
+    commentary/remark = {color=VividMuted,framed=false},
+    commentary/note   = {color=VividMuted,framed=false},
+    qed        = {style=quiet,color=VividMuted,framed=false},
+    callout    = {style=band},
+    decorative = {style=ornamental,color=VividSecondary},
+
+    classic/statement = {style=tab},
+    classic/statement/theorem     = {color=VividAccent},
+    classic/statement/lemma       = {color=VividGold},
+    classic/statement/proposition = {color=VividIndigo},
+    classic/statement/corollary   = {color=VividPink},
+    classic/statement/axiom       = {color=VividSky},
+    classic/statement/postulate   = {color=VividPlum},
+    classic/definition = {style=corner,color=VividAccent},
+    classic/definition/definition = {style=tab,color=VividMint},
+    classic/definition/property   = {color=VividSky},
+    classic/example    = {style=corner,color=VividSecondary},
+    classic/practice   = {style=practice,color=VividIndigo},
+    classic/commentary = {style=marginal,color=VividPink,framed=true},
+    classic/qed/proof    = {color=VividSecondary},
+    classic/qed/solution = {color=VividIndigo},
+    classic/decorative = {style=floral,color=VividPlum},
+
+    textbook/statement  = {style=ribbon},
+    textbook/definition = {style=corner},
+    textbook/definition/definition = {style=tab,icon=false},
+    textbook/example    = {style=corner,color=VividSecondary},
+    textbook/practice   = {style=practice,color=VividPrimary},
+    textbook/commentary = {style=marginal,color=VividSecondary,framed=true},
+    textbook/decorative = {style=ribbon,color=VividAccent},
+
+    ornate/statement  = {style=floral},
+    ornate/definition = {style=ornamental},
+    ornate/definition/definition = {style=floral},
+    ornate/example    = {style=ribbon},
+    ornate/practice   = {color=VividSecondary},
+    ornate/commentary = {style=ornamental},
+    ornate/commentary/remark = {style=marginal,framed=true},
+    ornate/commentary/note   = {style=marginal,framed=true},
+    ornate/callout    = {style=outline},
+    ornate/decorative = {style=stars,color=VividPrimary},
+
+    minimal = {style=ruled,icon=false}
+  }
+
+% Options shared by statements, proofs and callouts, also in text-only mode.
+\tl_new:N \l__vivid_box_title_tl
+\tl_new:N \l__vivid_box_label_tl
+\tl_new:N \l__vivid_watermark_tl
+\str_new:N \l__vivid_box_style_str
+\bool_new:N \l__vivid_framed_bool
+\bool_new:N \l__vivid_box_icon_bool
+\bool_new:N \l__vivid_break_bool
+\bool_new:N \l__vivid_numbered_bool
+\keys_define:nn {vividbook/frame}
+  {
+    title .tl_set:N = \l__vivid_box_title_tl,
+    watermark .tl_set:N = \l__vivid_watermark_tl,
+    color .code:n = \colorlet{VividBoxColor}{#1},
+    style .choices:Vn = \c__vivid_box_styles_clist
+      { \str_set_eq:NN \l__vivid_box_style_str \l_keys_choice_str },
+    framed .bool_set:N = \l__vivid_framed_bool,
+    icon .bool_set:N = \l__vivid_box_icon_bool,
+    breakable .bool_set:N = \l__vivid_break_bool
+  }
+\tl_new:N \l__vivid_box_role_tl
+\str_new:N \l__vivid_effective_box_theme_str
+\tl_new:N \l__vivid_box_preset_tl
+\cs_new_protected:Npn \__vivid_box_preset:n #1
+  {
+    \prop_get:NeNT \c__vivid_box_presets_prop {#1} \l__vivid_box_preset_tl
+      { \keys_set:nV {vividbook/frame} \l__vivid_box_preset_tl }
+  }
+
+% Choose the ink from the final fill, including local xcolor mixes.
+\tl_new:N \l__vivid_suit_tl
+\tl_new:N \l__vivid_box_rgb_tl
+\fp_new:N \l__vivid_box_luminance_fp
+\cs_new:Npn \__vivid_linear_channel:n #1
+  { ( #1 <= .04045 ? #1 / 12.92 : ((#1 + .055) / 1.055)^2.4 ) }
+\cs_new:Npn \__vivid_luminance:w #1,#2,#3\q_stop
+  {
+    .2126 * \__vivid_linear_channel:n {#1} +
+    .7152 * \__vivid_linear_channel:n {#2} +
+    .0722 * \__vivid_linear_channel:n {#3}
+  }
+\cs_new_protected:Npn \__vivid_box_ink:
+  {
+    \convertcolorspec{named}{VividBoxColor}{rgb}\l__vivid_box_rgb_tl
+    \fp_set:Nn \l__vivid_box_luminance_fp
+      { \exp_after:wN \__vivid_luminance:w \l__vivid_box_rgb_tl \q_stop }
+    \colorlet{VividBoxInk}{VividBoxColor}
+    \colorlet{VividTabText}{VividBackground}
+    \fp_compare:nNnT {\l__vivid_box_luminance_fp} > {.19}
+      {
+        \colorlet{VividTabText}{VividText}
+        \bool_if:nTF
+          { \str_if_eq_p:Vn \l__vivid_theme_str {classic} &&
+            \str_if_eq_p:Vn \l__vivid_effective_box_theme_str {classic} }
+          {
+            % Preserve the original inline ink and reversed tabs through
+            % sky blue (Y=.370). Gold (Y=.384) and mint use dark lettering.
+            \str_case:VnT \l__vivid_box_style_str { {tab}{} {corner}{} }
+              {
+                \fp_compare:nNnT {\l__vivid_box_luminance_fp} < {.38}
+                  { \colorlet{VividTabText}{VividBackground} }
+              }
+          }
+          {
+            % Darken bright heading ink on pale surfaces. Keep the border colour.
+            \fp_compare:nNnTF {\l__vivid_box_luminance_fp} > {.38}
+              { \colorlet{VividBoxInk}{VividText} }
+              { \colorlet{VividBoxInk}{VividBoxColor!65!VividText} }
+          }
+      }
+  }
+% Environment name, intrinsic options (e.g. the warning colour), local keys.
+\cs_new_protected:Npn \vivid_frame_setup:nnn #1#2#3
+  {
+    \str_set:Ne \l__vivid_effective_box_theme_str {\vivid_effective_box_theme:}
+    \prop_get:NnN \c__vivid_box_roles_prop {#1} \l__vivid_box_role_tl
+    \keys_set:nn {vividbook/frame}
+      {watermark={},title={},icon=true,breakable=true,framed=true,#2}
+    \__vivid_box_preset:n {\l__vivid_box_role_tl}
+    \__vivid_box_preset:n {\l__vivid_box_role_tl/#1}
+    \bool_if:NT \l__vivid_boxes_bool
+      {
+        \__vivid_box_preset:n {\l__vivid_effective_box_theme_str}
+        \__vivid_box_preset:n {\l__vivid_effective_box_theme_str/\l__vivid_box_role_tl}
+        \__vivid_box_preset:n {\l__vivid_effective_box_theme_str/\l__vivid_box_role_tl/#1}
+        \prop_get:NVNT \l__vivid_box_overrides_prop \l__vivid_box_role_tl \l__vivid_box_preset_tl
+          {
+            \str_set_eq:NN \l__vivid_box_style_str \l__vivid_box_preset_tl
+            \bool_set_true:N \l__vivid_framed_bool
+          }
+      }
+    \keys_set:nn {vividbook/frame}{#3}
+    \bool_if:NF \l__vivid_boxes_bool { \bool_set_false:N \l__vivid_framed_bool }
+    \__vivid_box_ink:
+    \str_if_eq:VnT \l__vivid_box_style_str {tab}
+      {
+        \str_case:nnF {#1}
+          {
+            {theorem}{\tl_set:Nn \l__vivid_suit_tl {\heartsuit}}
+            {definition}{\tl_set:Nn \l__vivid_suit_tl {\clubsuit}}
+          }
+          { \tl_set:Nn \l__vivid_suit_tl {\spadesuit} }
+      }
+  }
+\cs_generate_variant:Nn \vivid_frame_setup:nnn {nnV}
+
+% Keep the environments available even when the graphics module is absent.
+\cs_new_protected:Npn \__vivid_callout:nnn #1#2#3
+  {
+    \NewDocumentEnvironment{#1}{O{}}
+      {
+        \vivid_frame_setup:nnn {#1}{title={\vivid_text:n{#2}},color=#3}{##1}
+        \bool_if:NTF \l__vivid_framed_bool
+          { \vivid_callout_begin:n {#2} }
+          {
+            \par\addvspace{\vivid_dim:n{box-gap}}
+            \tl_if_blank:VF \l__vivid_box_title_tl
+              { \noindent{\vivid_type:n{box}\color{VividBoxInk}\l__vivid_box_title_tl}\enspace }
+            \ignorespaces
+          }
+      }
+      {
+        \bool_if:NTF \l__vivid_framed_bool
+          { \end{tcolorbox} }
+          { \par\addvspace{\vivid_dim:n{box-gap}} }
+      }
+  }
+\__vivid_callout:nnn {infobox}{information}{VividInformation}
+\__vivid_callout:nnn {successbox}{success}{VividSuccess}
+\__vivid_callout:nnn {warningbox}{warning}{VividWarning}
+\__vivid_callout:nnn {dangerbox}{danger}{VividDanger}
+\__vivid_callout:nnn {decorativebox}{decorative}{VividSecondary}
+\endinput

@@ -1,0 +1,248 @@
+%% VividBook — LPPL 1.3c or later
+\ProvidesExplPackage{vividbook-cover}{2026-12-26}{7.0}{Book jacket and image crops}
+\RequirePackage{adjustbox}
+
+\msg_new:nnn {vividbook}{missing-image}
+  { Illustration~'#1'~not~found.~Using~the~typographic~layout. }
+\cs_new_protected:Npn \__vivid_picture_keys:n #1
+  {
+    \tl_new:c {l__vivid_#1_image_tl}
+    \int_new:c {l__vivid_#1_page_int}
+    \keys_define:nn { vividbook / #1 }
+      {
+        image .tl_set:c = { l__vivid_#1_image_tl }, image .value_required:n = true,
+        page .int_set:c = { l__vivid_#1_page_int }, page .initial:n = 1
+      }
+  }
+\clist_map_function:nN {cover,chapter,part} \__vivid_picture_keys:n
+\prg_new_protected_conditional:Npnn \vivid_picture:n #1 {T,TF}
+  {
+    \bool_lazy_or:nnTF {\l__vivid_draft_bool} {\tl_if_empty_p:c{l__vivid_#1_image_tl}}
+      { \prg_return_false: }
+      {
+        \file_if_exist:nTF {\tl_use:c{l__vivid_#1_image_tl}}
+          { \prg_return_true: }
+          { \msg_warning:nne{vividbook}{missing-image}{\tl_use:c{l__vivid_#1_image_tl}}
+            \prg_return_false: }
+      }
+  }
+
+% Scale to cover, then trim equal amounts on the two opposite edges.
+\box_new:N \l__vivid_image_box
+\dim_new:N \l__vivid_crop_x_dim
+\dim_new:N \l__vivid_crop_y_dim
+\cs_new_protected:Npn \vivid_crop:nnn #1#2#3
+  {
+    \group_begin:
+      \hbox_set:Nn \l__vivid_image_box
+        {
+          \adjustbox{min~size={#2}{#3}}
+            {
+              \int_compare:nNnTF {\int_use:c{l__vivid_#1_page_int}} > {1}
+                { \includegraphics[width=#2,page=\int_use:c{l__vivid_#1_page_int}]
+                    {\tl_use:c{l__vivid_#1_image_tl}} }
+                { \includegraphics[width=#2]{\tl_use:c{l__vivid_#1_image_tl}} }
+            }
+        }
+      \dim_set:Nn \l__vivid_crop_x_dim {(\box_wd:N\l__vivid_image_box - #2)/2}
+      \dim_set:Nn \l__vivid_crop_y_dim {(\box_ht:N\l__vivid_image_box - #3)/2}
+      \exp_args:Ne \clipbox{\dim_use:N\l__vivid_crop_x_dim \c_space_tl \dim_use:N\l__vivid_crop_y_dim}
+        {\box_use_drop:N \l__vivid_image_box}
+    \group_end:
+  }
+
+\title{}\author{}\date{}
+\str_new:N \l__vivid_cover_style_str
+\tl_new:N \l__vivid_logo_image_tl
+\tl_new:N \l__vivid_subtitle_tl
+\tl_new:N \l__vivid_imprint_tl
+\tl_new:N \l__vivid_institution_tl
+\tl_new:N \l__vivid_series_tl
+\tl_new:N \l__vivid_motto_tl
+\tl_new:N \l__vivid_email_tl
+\tl_new:N \l__vivid_edition_tl
+\keys_define:nn { vividbook / cover }
+  {
+    style .choices:nn = {auto,plain,academic,full}
+      { \str_set_eq:NN \l__vivid_cover_style_str \l_keys_choice_str },
+    style .initial:n = auto,
+    logo .tl_set:N = \l__vivid_logo_image_tl,
+    subtitle .tl_set:N = \l__vivid_subtitle_tl,
+    institution .tl_set:N = \l__vivid_institution_tl,
+    imprint .tl_set:N = \l__vivid_imprint_tl,
+    motto .tl_set:N = \l__vivid_motto_tl,
+    email .tl_set:N = \l__vivid_email_tl,
+    edition .tl_set:N = \l__vivid_edition_tl,
+    series .tl_set:N = \l__vivid_series_tl
+  }
+\bool_new:N \l__vivid_full_bool
+\bool_new:N \l__vivid_illustrated_bool
+\bool_new:N \l__vivid_academic_bool
+\box_new:N \l__vivid_title_box
+\box_new:N \l__vivid_author_box
+\cs_new_protected:Npn \__vivid_title:
+  {
+    \color{VividCoverText}\sffamily
+    \bool_if:NTF \l__vivid_academic_bool { \centering } { \raggedright }
+    \tl_if_blank:VF \l__vivid_series_tl
+      {
+        {\vivid_type:n{label}\color{VividCoverKey}\l__vivid_series_tl\par}
+        \medskip
+      }
+    \vivid_rule:n {VividCoverKey}\bigskip
+    { \int_compare:nNnTF {\tl_count:N\@title} > {18} {\vivid_type:n{part}} {\vivid_type:n{cover}}
+      \bool_if:NT \l__vivid_academic_bool { \rmfamily\mdseries }
+      \@title\par }
+    \tl_if_blank:VF \l__vivid_subtitle_tl
+      { \medskip {\vivid_type:n{subtitle}\color{VividCoverKey}\l__vivid_subtitle_tl\par} }
+  }
+\cs_new_protected:Npn \__vivid_author:
+  {
+    \sffamily\color{VividCoverText}
+    \bool_if:NTF \l__vivid_academic_bool {\centering} {\raggedright}
+    \cs_set:Npn \and { \quad\allowbreak }
+    \tl_if_blank:VF \@author { {\vivid_type:n{author}\@author\par}\smallskip }
+    \tl_if_blank:VF \l__vivid_institution_tl { \l__vivid_institution_tl\par }
+    {\small \tl_if_blank:VF \l__vivid_imprint_tl { \l__vivid_imprint_tl\quad }
+     \@date\par
+     \__vivid_credit:nN{edition}\l__vivid_edition_tl
+     \__vivid_credit:nN{email}\l__vivid_email_tl
+     \tl_if_blank:VF\l__vivid_motto_tl{\smallskip\l__vivid_motto_tl\par}}
+  }
+\cs_new_protected:Npn \__vivid_author_row:
+  {
+    \vivid_picture:nTF {logo}
+      {
+        \begin{minipage}{.76\linewidth}\__vivid_author:\end{minipage}\hfill
+        \includegraphics[width=.18\linewidth,height=.095\textheight,keepaspectratio]
+          {\l__vivid_logo_image_tl}
+        \par
+      }
+      { \__vivid_author: }
+  }
+\cs_new_protected:Npn \__vivid_panel:Nn #1#2
+  {
+    \noindent
+    \adjustbox{max~totalsize={\linewidth}{#2},center}
+      {
+        \bool_if:NTF \l__vivid_full_bool
+          { \colorbox{VividNight}{\box_use_drop:N #1} }
+          { \box_use_drop:N #1 }
+      }\par
+  }
+\cs_new_protected:Npn \__vivid_other_cover:
+  {
+      \colorlet{VividCoverText}{VividText}
+      \colorlet{VividCoverKey}{VividPrimary}
+      \str_case:Vn \l__vivid_cover_style_str
+        {
+          {academic}{ \bool_set_true:N \l__vivid_academic_bool }
+          {auto}{ \vivid_picture:nT{cover}{ \bool_set_true:N\l__vivid_illustrated_bool } }
+          {full}{ \vivid_picture:nT{cover}{ \bool_set_true:N\l__vivid_full_bool } }
+        }
+      \bool_if:NT \l__vivid_full_bool
+        {
+          \colorlet{VividCoverText}{VividLight}
+          \colorlet{VividCoverKey}{VividSignal}
+          \fboxsep=\vivid_dim:n{padding}
+          \AddToHookNext{shipout/background}
+            { \put(0,-\paperheight){\vivid_crop:nnn{cover}{\paperwidth}{\paperheight}} }
+        }
+      \vbox_set:Nn \l__vivid_title_box
+        { \hsize=\dimexpr\linewidth-2\fboxsep\relax \linewidth=\hsize \__vivid_title: }
+      \vbox_set:Nn \l__vivid_author_box
+        { \hsize=\dimexpr\linewidth-2\fboxsep\relax \linewidth=\hsize \__vivid_author_row: }
+      \bool_if:NTF \l__vivid_illustrated_bool
+        {
+          \vivid_crop:nnn{cover}{\linewidth}{.39\textheight}\par\vfill
+          \__vivid_panel:Nn \l__vivid_title_box {.34\textheight}
+        }
+        {
+          \bool_if:NF \l__vivid_full_bool { \null\vskip .12\textheight }
+          \__vivid_panel:Nn \l__vivid_title_box {.5\textheight}
+          \bool_if:NF \l__vivid_full_bool
+            { \bigskip\vivid_rule:n{VividBorder} }
+        }
+      \vfill
+      \__vivid_panel:Nn \l__vivid_author_box {.19\textheight}
+  }
+\cs_new_protected:Npn \__vivid_credit:nN #1#2
+  {
+    \tl_if_blank:VF #2
+      {
+        \noindent\vivid_text:n{#1}
+        \bool_if:NTF \l__vivid_zh_bool {：}{\c_colon_str\space}
+        #2\par
+      }
+  }
+\cs_new_protected:Npn \__vivid_credits:
+  {
+    \raggedright\linespread{1.52}\vivid_type:n{author}
+    \cs_set:Npn \and {\enspace\allowbreak}
+    \color{VividMuted}
+    \__vivid_credit:nN{author}\@author
+    \__vivid_credit:nN{institution}\l__vivid_institution_tl
+    \__vivid_credit:nN{date}\@date
+    \__vivid_credit:nN{edition}\l__vivid_edition_tl
+    \__vivid_credit:nN{email}\l__vivid_email_tl
+    \tl_if_blank:VF \l__vivid_imprint_tl {\l__vivid_imprint_tl\par}
+  }
+% Reserve the original 5:4 illustration and pale band at the page edge.
+% Typeset the remaining fields once and fit them into the lower area.
+\dim_new:N \l__vivid_jacket_dim
+\cs_new_protected:Npn \__vivid_jacket:
+  {
+    \dim_set:Nn \l__vivid_jacket_dim
+      { \dim_min:nn{.8\paperwidth}{.566\paperheight} }
+    \AddToHookNext{shipout/background}{
+      \put(0,-\l__vivid_jacket_dim)
+        {\vivid_crop:nnn{cover}{\paperwidth}{\l__vivid_jacket_dim}}
+      \put(0,-\dimexpr\l__vivid_jacket_dim+\vivid_dim:n{cover-strip}\relax)
+        {\color{VividJacketBand}\rule{\paperwidth}{\vivid_dim:n{cover-strip}}}
+    }
+    \vbox_set:Nn \l__vivid_title_box
+      {
+        \hsize=.92\paperwidth \linewidth=\hsize
+        \raggedright\color{VividText}
+        \tl_if_blank:VF \l__vivid_series_tl {\small\l__vivid_series_tl\par\smallskip}
+        { \vivid_type:n{cover}\@title\par }
+        \tl_if_blank:VF \l__vivid_subtitle_tl
+          { \medskip{\vivid_type:n{subtitle}\color{VividText!80}\hspace*{.36em}\l__vivid_subtitle_tl\par} }
+        \medskip
+        \noindent\hspace*{1.5em}
+        \begin{minipage}[c]{.65\linewidth}\__vivid_credits:\end{minipage}
+        \vivid_picture:nT{logo}
+          {
+            \hfill
+            \begin{minipage}[c]{.25\linewidth}
+              \includegraphics[width=.83\linewidth,height=.132\paperheight,keepaspectratio]
+                {\l__vivid_logo_image_tl}
+            \end{minipage}
+          }
+        \par
+        \tl_if_blank:VF \l__vivid_motto_tl
+          {
+            \vskip .036\paperheight
+            \centering\parbox{.76\linewidth}{\centering\itshape\l__vivid_motto_tl}\par
+          }
+      }
+    \AddToHookNext{shipout/foreground}{
+      \put(.04\paperwidth,-\dimexpr\l__vivid_jacket_dim+\vivid_dim:n{cover-strip}+.038\paperheight\relax)
+        {\raisebox{-\height}{
+          \adjustbox{max~totalsize={.92\paperwidth}{.292\paperheight}}
+            {\box_use_drop:N\l__vivid_title_box}}}
+    }
+    \null
+  }
+\RenewDocumentCommand \maketitle { }
+  {
+    \begin{titlepage}
+      \hypersetup{pageanchor=false}
+      \parindent=0pt \parskip=0pt \fboxsep=0pt
+      \bool_lazy_and:nnTF {\l__vivid_classic_bool}
+        {\str_if_eq_p:Vn\l__vivid_cover_style_str{auto}}
+        {\vivid_picture:nTF{cover}{\__vivid_jacket:}{\__vivid_other_cover:}}
+        {\__vivid_other_cover:}
+    \end{titlepage}
+  }
+\endinput

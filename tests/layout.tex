@@ -1,0 +1,33 @@
+\documentclass[language=en,paper=tablet,twoside,openright,boxes=false,theme=minimal]{vividbook}
+\VividSetup{part={mini-toc=true},chapter={mini-toc=true},layout={binding=6mm}}
+\title{A book with a deliberately long title that has to wrap across several lines}
+\author{A. Writer \and 翻译团队 \and B. Editor}
+\VividSetup{cover={style=academic,subtitle={Subtitle and edition information},
+ institution=Institute of Typography,logo=figure/logo-blue.pdf}}
+\begin{document}
+\maketitle
+\frontmatter
+\tableofcontents
+\mainmatter
+\part{The geometry of motion}
+\chapter{The first chapter with a deliberately long title that must also fit the running head}
+\section{A long section heading that wraps in the local contents and in the main table of contents}
+% Neither a preset, a role override nor framed=true can load graphics here.
+{\VividSetup{box-theme=ornate,box-style={statement=stars,callout=ribbon}}
+\IfPackageLoadedT{tcolorbox}{\errmessage{Unexpected tcolorbox dependency}}
+\begin{theorem}[title=Plain,label=thm:plain,framed=true]Text only. $x^2=1$.\end{theorem}
+\begin{infobox}[title={}]\autoref{thm:plain}. 中文排版。\end{infobox}}
+\ExplSyntaxOn
+\int_step_inline:nn{26}
+  {
+    \section{Experiment~#1}
+    A~short~paragraph~for~this~experiment.~Number~#1.
+  }
+\ExplSyntaxOff
+\part{Another part}
+\chapter{A final chapter}\section{Short}Text.
+\appendix
+\chapter{Supplement}
+\section{Review}\label{sec:app}Appendix. See \autoref{sec:app}.
+\backmatter\chapter{End note}End.
+\end{document}

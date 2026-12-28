@@ -1,0 +1,19 @@
+\documentclass[language=en,bibliography=numeric]{vividbook}
+\addbibresource{reference.bib}
+\begin{document}
+\chapter{Vectors and length}\label{ch:vectors}
+\section{Euclidean norm}\label{sec:norm}
+In $\symbb{R}^2$ the Euclidean norm (欧氏范数) measures the length of a vector.
+\begin{definition}[title={Length}]\label{def:length}
+  For a vector $\symbf{x}=(x_1,x_2)$, define
+  \begin{equation}\label{eq:norm}
+    \lVert\symbf{x}\rVert_2=\sqrt{x_1^2+x_2^2}.
+  \end{equation}
+\end{definition}
+By \autoref{def:length}, substituting $(3,4)$ into \eqref{eq:norm} gives a length of $5$.
+
+\section{Further reading}
+The norm in \autoref{sec:norm} also measures distances between data points.
+For background on financial data, see \cite{en1,cn1}.
+\printbibliography[heading=bibintoc]
+\end{document}

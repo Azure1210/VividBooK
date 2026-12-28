@@ -1,47 +1,43 @@
-
-\frontmatter
+\chapter*{\GuideText{模板概述}{About VividBook}}
 \thispagestyle{empty}
-\newpage
-\begin{center}
-	\textbf{\LARGE 模板概述}
-\end{center}
-\begin{ascolorbox5}{模板参考使用说明}
-本模板主要参考了以下几个模板，在Elegant\LaTeX{} 系列模板的模板上，参考使用了The Legrand Orange Book模板众的章节设计,最后参考使用了A-Level-Physics及Beautybook模板当中很多tcolorbox环境.
-\begin{ascboxB}{Elegant\LaTeX{} 系列模板\md{[核心版本]}}
-ElegantLATEX 项目组致力于打造一系列美观、优雅、简便的模板方便用户使用。目前由
-ElegantNote，ElegantBook，ElegantPaper 组成，分别用于排版笔记，书籍和工作论文。
-\begin{itemize}
-	\item 官网：\href{https://elegantlatex.org/}{https://elegantlatex.org/}
-	\item GitHub 网址：\href{https://github.com/ElegantLaTeX/}{https://github.com/ElegantLaTeX/}
-\end{itemize} 
-\end{ascboxB}
-\begin{ascboxB}{The Legrand Orange Book}
-这本书模板具有优雅的布局，带有漂亮的标题页和部分/章节标题。该模板最初由Mathias Legrand创作，灵感来自此处和此处的材料。
-\begin{itemize}
-\item  模板地址：\href{http://www.latextemplates.com/template/the-legrand-orange-book}{http://www.latextemplates.com/template/the-legrand-orange-book}
-\item  latexstudio网站下载网址：\href{https://www.latexstudio.net/index/details/index/mid/264}{https://www.latexstudio.net/index/details/index/mid/264}
-\item 本文主要参考了该模板的章节图设计以及目录设计属于,比较遗憾的是章节部分的小目录未实现
-\end{itemize} 
-\end{ascboxB}
-\begin{ascboxB}{A-Level-Physics}
-本书原来模板源于原作者 \keypoint{colin-young} \url{colin-young@live.com}，因计划用于教师教材用书，故在其中设置了诸多的 tcolorbox 环境，并整理于：\url{https://marukunalufd0123.hatenablog.com/entry/2019/03/15/071717}.模板设置了大量的tcolorbox环境，适用于课前知识预习、知识点标题、段文关键词、练习，习题，解答、思考，知识回顾，延伸与探究等诸多环境。
-\begin{itemize}
-	\item 模板下载地址：\href{https://www.latexstudio.net/index/details/index/mid/1269}{https://www.latexstudio.net/index/details/index/mid/1269}
-	\item 本文参考了其中大部分的tcolorbox环境设计
-\end{itemize} 	
-\end{ascboxB}
-\begin{ascboxB}{Beautybook模板}
-该模板由latexstudio网站ID名为“烟华幻梦”用户制作,模板章节样式设计,以及颜色设计费用丰富,书中的各种数学环境设计很漂亮!22年4月26日作者发布第一个版本,最新版本为V4.0!
-    \begin{itemize}
-        \item 模板下载地址：\href{https://www.latexstudio.net/index/details/index/mid/2718}{https://www.latexstudio.net/index/details/index/mid/2718}
-        \item 本文参考了其中部分数学环境设计,以及章目录设计!特别感谢作者,让我完成了心心念念的部目录设计!!
-    \end{itemize} 	
-\end{ascboxB}
-\md{在此特别感谢legant\LaTeX{}系列模板,The Legrand Orange Book模板,A-Level-Physics模板,Beautybook模板的各位作者}
-\end{ascolorbox5}
-\begin{flushright}
-	Azurekite \& 雨霓同学 \& 1210 \\
-	2023/05/20 15:59:16
-\end{flushright}
+\pdfbookmark[0]{\GuideText{模板概述}{About VividBook}}{vivid.about}
+\begin{decorativebox}[title={\GuideText{模板参考与使用说明}{Design sources and reading guide}}]
+\color{VividPlum}
+\GuideText{VividBook 把插画、彩色定理和可翻阅的分部目录放在同一套书籍模板中。
+这本手册从一个简单的几何问题出发。将点 $(3,4)$ 绕原点逆时针旋转直角，坐标变成了 $(-4,3)$，为什么距离仍然是 $5$？}
+{VividBook brings illustrations, colourful theorems and local contents into a single book.
+This guide follows a small experiment. Rotate the point $(3,4)$ a quarter turn counterclockwise.
+It lands at $(-4,3)$. Why is its distance from the origin still five?}
 
-\frontmatter
+\begin{itemize}
+\item[] \VividLabel{ElegantBook}\quad
+  \GuideText{封面的书名、作者资料与标志分区，以及中英文定理的组织方式，借鉴了 Elegant\LaTeX{} 项目组的工作。}
+  {The cover, author details and bilingual theorem environments draw on the work of the Elegant\LaTeX{} team.}
+  \par\href{https://github.com/ElegantLaTeX/ElegantBook}{github.com/ElegantLaTeX/ElegantBook}
+\item[] \VividLabel{The Legrand Orange Book}\quad
+  \GuideText{Mathias Legrand 的图文布局启发了通栏章图、悬浮章名和目录分级。}
+  {Mathias Legrand's page design inspired the wide illustrations, floating chapter titles and contents hierarchy.}
+  \par\href{https://www.latextemplates.com/template/the-legrand-orange-book}{LaTeX Templates}
+\item[] \VividLabel{A-Level-Physics}\quad
+  \GuideText{课前导读、例题、练习与解答沿用了这份教材区分学习步骤的思路。}
+  {This textbook inspired the distinction between reading, worked examples, practice and solutions.}
+\item[] \VividLabel{Beautybook}\quad
+  \GuideText{分部封面上的小目录和多种数学彩框也受到了这套模板的启发。}
+  {This template inspired the part contents and the different ways of framing mathematical statements.}
+\end{itemize}
+\GuideText{感谢上述模板的作者和维护者。第七版将插图与章节命令分开设置，换图时不必重写目录和书签。}
+{Thanks to the authors and maintainers of these projects. In this edition illustration settings are independent of the commands that write the contents and bookmarks.}
+\end{decorativebox}
+\begin{flushright}Azurekite \& 雨霓同学 \& 1210\end{flushright}
+
+\begin{introduction}[title={\GuideText{三条阅读路线}{Three paths through the guide}}]
+\begin{itemize}
+\item \GuideText{第一次写书，从\autoref{ch:start}复制最小书稿。}
+  {For a first book, copy the short manuscript in \autoref{ch:start}.}
+\item \GuideText{备课时，先看\autoref{fig:rotation}，再读\autoref{thm:norm}及随后的练习。}
+  {For a lesson, start with \autoref{fig:rotation} and follow \autoref{thm:norm} to the exercise.}
+\item \GuideText{查找命令，直接翻到附录~\ref{ch:reference}。}
+  {For a specific command, turn to \autoref{ch:reference}.}
+\end{itemize}
+\end{introduction}
+\VividLists\thispagestyle{empty}

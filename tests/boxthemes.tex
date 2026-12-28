@@ -1,0 +1,223 @@
+% No classic page module. Compare the same lesson under five box themes.
+\documentclass[theme=azure,box-theme=classic]{vividbook}
+\ExplSyntaxOn
+\NewDocumentCommand \ExpectTheme {m}
+  {
+    \str_if_eq:eeF {\vivid_effective_box_theme:}{#1}
+      { \errmessage{Expected~box~theme~#1,~got~\vivid_effective_box_theme:} }
+  }
+\NewDocumentCommand \ExpectColor {m m}
+  {
+    \convertcolorspec{named}{#1}{rgb}\l_tmpa_tl
+    \convertcolorspec{named}{#2}{rgb}\l_tmpb_tl
+    \tl_if_eq:NNF \l_tmpa_tl \l_tmpb_tl { \errmessage{Expected~#1~to~match~#2} }
+  }
+\NewDocumentCommand \ExpectBox {m m m m}
+  {
+    \str_if_eq:VnF \l__vivid_box_style_str {#1}
+      { \errmessage{Expected~#1,~got~\l__vivid_box_style_str} }
+    \ExpectColor{VividBoxColor}{#2}
+    \str_if_eq:eeF {\bool_to_str:N \l__vivid_framed_bool}{#3}
+      { \errmessage{Expected~framed=#3} }
+    \str_if_eq:eeF {\bool_to_str:N \l__vivid_box_icon_bool}{#4}
+      { \errmessage{Expected~icon=#4} }
+    \ignorespaces
+  }
+\IfPackageLoadedT{vividbook-classic}{\errmessage{Unexpected~classic~dependency}}
+\ExpectTheme{classic}
+\VividSetup{box-theme=auto}
+\clist_map_inline:nn {azure,emerald,violet,amber,monochrome}
+  { {\VividSetup{theme=#1}\ExpectTheme{modern}} }
+\clist_map_inline:nn {classic,minimal}
+  { {\VividSetup{theme=#1}\ExpectTheme{#1}} }
+{\VividSetup{theme=classic}
+ \vivid_frame_setup:nnn {definition}{}{style=ruled}
+ \ExpectColor{VividBoxInk}{VividMint}}
+% Check the full palette/preset matrix before typesetting selected pairs.
+\clist_map_inline:nn {classic,azure,emerald,violet,amber,monochrome,minimal}
+  {
+    \group_begin:
+      \VividSetup{theme=#1,box-theme=classic}
+      \vivid_frame_setup:nnn {theorem}{}{}
+      \ExpectBox{tab}{VividAccent}{true}{true}
+      \ExpectColor{VividTabText}{VividBackground}
+      \clist_map_inline:nn {lemma,definition}
+        {
+          \vivid_frame_setup:nnn {##1}{}{}
+          \str_if_eq:nnTF {#1}{classic}
+            { \ExpectColor{VividTabText}{VividText} }
+            { \ExpectColor{VividTabText}{VividBackground} }
+        }
+      \VividSetup{box-theme=modern}
+      \vivid_frame_setup:nnn {theorem}{}{}
+      \ExpectBox{band}{VividPrimary}{true}{true}
+      \VividSetup{box-theme=textbook}
+      \vivid_frame_setup:nnn {theorem}{}{}
+      \ExpectBox{ribbon}{VividPrimary}{true}{true}
+      \vivid_frame_setup:nnn {exercise}{}{}
+      \str_if_eq:nnTF {#1}{classic}
+        { \ExpectColor{VividBoxInk}{VividPrimary!65!VividText} }
+        { \ExpectColor{VividBoxInk}{VividPrimary} }
+      \VividSetup{box-theme=ornate}
+      \vivid_frame_setup:nnn {theorem}{}{}
+      \ExpectBox{floral}{VividPrimary}{true}{true}
+      \str_if_eq:nnTF {#1}{classic}
+        { \ExpectColor{VividTabText}{VividText} }
+        { \ExpectColor{VividTabText}{VividBackground} }
+      \VividSetup{box-theme=minimal}
+      \vivid_frame_setup:nnn {theorem}{}{}
+      \ExpectBox{ruled}{VividPrimary}{true}{false}
+      \vivid_frame_setup:nnn {theorem}{}{style=ribbon,color=VividPrimary!10,icon=true}
+      \ExpectBox{ribbon}{VividPrimary!10}{true}{true}
+      \ExpectColor{VividTabText}{VividText}
+    \group_end:
+  }
+\VividSetup{box-theme=classic,design={box-gap=7pt}}
+\ExplSyntaxOff
+
+% Each argument checks the actual options inside a typeset environment.
+\newcommand{\Lesson}[9]{%
+  \begin{theorem}[title=等差数列求和]
+    \ExpectBox#1 若首项为 $a$，末项为 $b$，则前 $n$ 项之和为 $n(a+b)/2$。
+  \end{theorem}
+  \begin{definition}[title=公差]
+    \ExpectBox#2 从第二项起，每一项与前一项之差都等于同一个常数 $d$。
+  \end{definition}
+  \begin{example}[title=首尾配对]
+    \ExpectBox#3 在 $2,5,8,11$ 中，两对的和都是 $13$，所以总和为 $26$。
+  \end{example}
+  \begin{exercise}
+    \ExpectBox#4 计算从 $1$ 到 $19$ 的所有奇数之和。
+    \begin{solution}
+      首尾两项之和为 $20$，共五对，故总和为 $100$。
+    \end{solution}
+  \end{exercise}
+  \begin{note}\ExpectBox#5 项数为奇数时，正中间的一项恰好等于首尾两项的平均数。\end{note}
+  \begin{summary}\ExpectBox#6 无论项数是奇是偶，总和都等于平均数乘以项数。\end{summary}
+  \begin{infobox}\ExpectBox#7 将数列倒序抄在原数列下方，观察每一列的和。\end{infobox}
+  \begin{warningbox}\ExpectBox#8 十个数之间只有九个间隔，末项应写成 $a+9d$。\end{warningbox}
+  \begin{decorativebox}[title=再想一步]
+    \ExpectBox#9 若公差为负数，首尾配对的方法还成立吗？
+  \end{decorativebox}
+}
+
+\begin{document}
+\chapter{经典彩签 · Azure}
+\Lesson
+  {{tab}{VividAccent}{true}{true}}       {{tab}{VividMint}{true}{true}}
+  {{corner}{VividSecondary}{true}{true}} {{practice}{VividIndigo}{true}{true}}
+  {{marginal}{VividPink}{true}{true}}    {{marginal}{VividPink}{true}{true}}
+  {{band}{VividInformation}{true}{true}} {{band}{VividWarning}{true}{true}}
+  {{floral}{VividPlum}{true}{true}}
+\begin{lemma}[title=中项]两个相邻项的平均数与它们的差可以确定这两个数。\end{lemma}
+
+{\VividSetup{theme=minimal,box-theme=modern}
+\chapter{现代卡片 · Minimal}
+\Lesson
+  {{band}{VividPrimary}{true}{true}}     {{quiet}{VividSecondary}{true}{true}}
+  {{outline}{VividAccent}{true}{true}}   {{outline}{VividAccent}{true}{true}}
+  {{quiet}{VividMuted}{false}{true}}     {{quiet}{VividSecondary}{true}{true}}
+  {{band}{VividInformation}{true}{true}} {{band}{VividWarning}{true}{true}}
+  {{ornamental}{VividSecondary}{true}{true}}
+\begin{decorativebox}[title={}]去掉标题后，两道横线仍应为上下两端留出相等的空隙。\end{decorativebox}
+\begin{proof}[framed=true]\ExpectBox{quiet}{VividMuted}{true}{true}将两行对应项相加，再除以二。\end{proof}
+\clearpage}
+
+{\VividSetup{theme=classic,box-theme=textbook}
+\chapter{教辅讲义 · Classic}
+\Lesson
+  {{ribbon}{VividPrimary}{true}{true}}   {{tab}{VividSecondary}{true}{false}}
+  {{corner}{VividSecondary}{true}{true}} {{practice}{VividPrimary}{true}{true}}
+  {{marginal}{VividSecondary}{true}{true}}{{marginal}{VividSecondary}{true}{true}}
+  {{band}{VividInformation}{true}{true}} {{band}{VividWarning}{true}{true}}
+  {{ribbon}{VividAccent}{true}{true}}
+\begin{assumption}\ExpectBox{corner}{VividSecondary}{true}{true}以下各项均为实数。\end{assumption}
+\clearpage}
+
+{\VividSetup{theme=monochrome,box-theme=ornate}
+\chapter{典雅花饰 · Monochrome}
+\Lesson
+  {{floral}{VividPrimary}{true}{true}}   {{floral}{VividSecondary}{true}{true}}
+  {{ribbon}{VividAccent}{true}{true}}    {{outline}{VividSecondary}{true}{true}}
+  {{marginal}{VividMuted}{true}{true}}   {{ornamental}{VividSecondary}{true}{true}}
+  {{outline}{VividInformation}{true}{true}}{{outline}{VividWarning}{true}{true}}
+  {{stars}{VividPrimary}{true}{true}}
+\begin{property}\ExpectBox{ornamental}{VividSecondary}{true}{true}倒序排列后，公差变成 $-d$。\end{property}
+\clearpage}
+
+{\VividSetup{box-theme=minimal,theme=emerald}
+\chapter{学术极简 · Emerald}
+\Lesson
+  {{ruled}{VividPrimary}{true}{false}}    {{ruled}{VividSecondary}{true}{false}}
+  {{ruled}{VividAccent}{true}{false}}     {{ruled}{VividAccent}{true}{false}}
+  {{ruled}{VividMuted}{false}{false}}     {{ruled}{VividSecondary}{true}{false}}
+  {{ruled}{VividInformation}{true}{false}}{{ruled}{VividWarning}{true}{false}}
+  {{ruled}{VividSecondary}{true}{false}}
+\begin{proof}[framed]\ExpectBox{ruled}{VividMuted}{true}{false}倒序相加便得到两倍的总和。\end{proof}
+\begin{successbox}[style=band,icon=true,color=VividSuccess,breakable=false]
+  \ExpectBox{band}{VividSuccess}{true}{true}显式开启图标时，勾号应随本条提示恢复。
+\end{successbox}
+\clearpage}
+
+\ExpectTheme{classic}
+\VividSetup{theme=violet,box-theme=modern,box-style={
+  statement=stars,definition=ornamental,example=quiet,practice=practice,
+  commentary=marginal,callout=tab,decorative=corner}}
+\chapter{角色覆盖与局部选项 · Violet}
+\begin{proposition}[title=交换次序]
+  \ExpectBox{stars}{VividPrimary}{true}{true}交换加数的次序，和不变。
+\end{proposition}
+\begin{definition}
+  \ExpectBox{ornamental}{VividSecondary}{true}{true}从末项开始读，得到原数列的倒序。
+\end{definition}
+\begin{example}\ExpectBox{quiet}{VividAccent}{true}{true}将 $1,2,3$ 倒序排列，得到 $3,2,1$。\end{example}
+\begin{problem}
+  \ExpectBox{practice}{VividAccent}{true}{true}倒序两次会得到什么？
+  \begin{solution}每一项都回到它原来的位置。\end{solution}
+\end{problem}
+\begin{remark}\ExpectBox{marginal}{VividMuted}{true}{true}这条批注随角色设置加上侧线。\end{remark}
+\begin{note}[framed=false]\ExpectBox{marginal}{VividMuted}{false}{true}本条单独取消边框。\end{note}
+\begin{infobox}\ExpectBox{tab}{VividInformation}{true}{true}同类提示可以共用标题签。\end{infobox}
+\begin{dangerbox}[style=corner,color=VividDanger]
+  \ExpectBox{corner}{VividDanger}{true}{true}仅此处用角签替换标题签。
+\end{dangerbox}
+\begin{decorativebox}\ExpectBox{corner}{VividSecondary}{true}{true}装饰框单独指定角签。\end{decorativebox}
+{\VividSetup{box-theme=minimal}
+ \begin{lemma}[style=tab,icon=true,color=VividPlum]
+   \ExpectBox{tab}{VividPlum}{true}{true}局部样式和图标优先于角色覆盖与主题。
+ \end{lemma}
+ \begin{warningbox}\ExpectBox{tab}{VividWarning}{true}{false}切换主题后，角色覆盖仍然生效。\end{warningbox}}
+\clearpage
+
+{\VividSetup{theme=amber,box-theme=textbook,box-style={statement=auto,callout=auto,decorative=auto}}
+\chapter{跨页与引用}
+\begin{theorem}[label=thm:start,
+  title={从有限等差数列的首尾配对出发，逐项核对正序与倒序相加所得的每一列是否都有相同的和}]
+  \ExpectBox{ribbon}{VividPrimary}{true}{true}
+  取从 $1$ 到 $48$ 的正整数，倒序后逐项相加。下列各行均在同一条定理中。
+  \ExplSyntaxOn
+  \int_step_inline:nn {48}
+    { \par 第~#1~列，正序取~$#1$，倒序取~$\int_eval:n{49-#1}$，两项合计为~$49$。 }
+  \ExplSyntaxOff
+  \par 核对完毕，原数列的和为 $48\times49/2=1176$。\label{thm:end}
+\end{theorem}
+\begin{theorem}[label=thm:next,title=相邻两项之差]
+  \ExpectBox{ribbon}{VividPrimary}{true}{true}等差数列倒序后仍为等差数列。
+\end{theorem}
+回看\autoref{thm:start} 的首行和第~\pageref{thm:end}~页的末行，再看\autoref{thm:next}。
+\begin{infobox}[style=floral,title=求和检验]首尾配成 $24$ 对，每对的和均为 $49$。\end{infobox}
+\begin{warningbox}[style=ribbon,title=核对范围]不要把同一列的两个加数各算成一对。\end{warningbox}
+\begin{decorativebox}[style=stars,title={}]没有标题时，首行和末行都应避开四角的星花。\end{decorativebox}
+\clearpage}
+\ExpectTheme{modern}
+\begin{theorem}[label=thm:stars,title=连续奇数的和]
+  \ExpectBox{stars}{VividPrimary}{true}{true}
+  设数列首项为 $1$，公差为 $2$。前 $n$ 个奇数的和为 $n^2$。
+  \ExplSyntaxOn
+  \int_step_inline:nn {48}
+    { \par 前~$#1$~项，末项为~$\int_eval:n{2*#1-1}$，总和为~$\int_eval:n{#1*#1}$。 }
+  \ExplSyntaxOff
+  \par 将相邻两个平方数相减，可还原末项。\label{thm:stars-end}
+\end{theorem}
+由\autoref{thm:stars} 可知，连续奇数的部分和组成平方数列。
+\end{document}

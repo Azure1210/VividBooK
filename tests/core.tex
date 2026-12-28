@@ -1,0 +1,21 @@
+% No extra packages, graphics or database. Check the default font presets.
+\documentclass[theme=minimal,theorems=none,boxes=false]{vividbook}
+\ExplSyntaxOn
+\clist_map_inline:nn { amsthm, biblatex, fvextra, framed, tcolorbox, tikz, siunitx }
+  { \IfPackageLoadedT{#1}{\errmessage{Unexpected~dependency~#1}} }
+\ExplSyntaxOff
+\begin{document}
+\chapter{独立排版}
+Unicode 数学与中文可以混排。
+\begin{equation}\label{eq:core}
+  \symbf{A}\symbfit{\alpha} =
+  \begin{pmatrix} 1 & 0 \\ 0 & 1 \end{pmatrix}
+  \begin{pmatrix}\alpha_1^2 \\ \beta_{i+1}\end{pmatrix}
+\end{equation}
+\[
+  \mathcal{F} \colon \mathbb{R}^2 \to \mathbb{C},\quad
+  \mathscr{L},\quad \sum_{i=1}^n i,\quad \prod_{j=1}^m j,\quad
+  \int_0^1 x^2\,\mathrm{d}x,\quad \iint_D f,\quad \oint_\Gamma g
+\]
+公式~\eqref{eq:core} 给出了一个矩阵计算示例。
+\end{document}

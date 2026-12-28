@@ -1,0 +1,55 @@
+% Use a small page and two parts to expose pagination and TOC boundary errors.
+\documentclass[
+  language=en, paper=a5, twoside, mode=draft, theme=classic,
+  font=modern, theorems=section, boxes, code, units
+]{vividbook}
+\VividSetup{
+  layout={margin=15mm,line-spacing=1.2},
+  chapter={image=absent-in-draft.pdf,mini-toc=true},
+  part={image=absent-in-draft.pdf,mini-toc=true}
+}
+\newcommand{\sampleparagraph}{%
+  One statement may continue across a page boundary.
+  Its number and its reference target must stay the same.
+  分页不会改变编号。\par}
+\begin{document}
+\pagenumbering{Alph}
+\begin{infobox}The first paragraph starts inside a box. 中文起首测试。\end{infobox}
+\begin{example}An example before the front matter.\end{example}
+\frontmatter
+\tableofcontents
+\mainmatter
+\part[First part]{First part\label{part:first}}
+\chapter{Principles}\label{ch:first}
+\section{Start}
+\begin{theorem}[title={A long statement}]\label{thm:first}
+  \ExplSyntaxOn
+  \prg_replicate:nn { 32 } { \sampleparagraph }
+  \ExplSyntaxOff
+  End of the statement.\label{thm:end}
+\end{theorem}
+\begin{theorem*}An unnumbered statement.\end{theorem*}
+\begin{theorem}\label{thm:next}A second statement.\end{theorem}
+\section{Practice}
+\begin{theorem}\label{thm:reset}A fresh section.\end{theorem}
+\begin{exercise}\label{ex:one}Give the unit of acceleration.\end{exercise}
+{\VividSetup{theme=monochrome,answers=false,layout={line-spacing=1.5}}
+ \begin{solution}HIDDENANSWER\end{solution}
+ \ifdim\baselineskip<17pt\errmessage{Local line spacing did not apply}\fi}
+\ifdim\baselineskip>17pt\errmessage{Local line spacing leaked}\fi
+\begin{solution}VISIBLEANSWER \unit{\metre\per\second\squared}.\end{solution}
+\begin{warningbox}Only the answer should be hidden.\end{warningbox}
+\begin{codeblock}[highlight-lines={2}]
+# 中文注释
+print("Visible")
+\end{codeblock}
+\part{Second part}
+\chapter{Without sections}
+\autoref{part:first}, \autoref{ch:first}, \autoref{thm:first}, \autoref{thm:next},
+\autoref{thm:reset}, \autoref{ex:one}.
+\appendix
+\chapter{More practice}
+\section{Review}
+\begin{lemma}\label{lem:last}A final statement.\end{lemma}
+\autoref{lem:last}.
+\end{document}
